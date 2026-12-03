@@ -71,19 +71,19 @@
 
 ### 共享记忆服务首选试点 OpenViking
 
-前一版从“如何给一个 AgentScope 应用加长期记忆”出发，采用了官方 ReMe 中间件。对于 L4 要提供给 DSH 和多个独立 Agent 的共享服务，OpenViking 更直接：它提供可自托管的 HTTP 服务、按身份组织的记忆空间、会话抽取和范围检索。以下核对主服务 **v0.5.7**，于 2026-12-01 发布，开源服务端采用 AGPLv3。[OpenViking 发行版](https://github.com/volcengine/OpenViking/releases/tag/v0.5.7) · [开源服务端与部署方式](https://github.com/volcengine/OpenViking/blob/v0.5.7/README.md)
+前一版从“如何给一个 AgentScope 应用加长期记忆”出发，采用了官方 ReMe 中间件。对于 L4 要提供给多个独立业务 Agent 的共享服务，OpenViking 更直接：它提供可自托管的 HTTP 服务、按身份组织的记忆空间、会话抽取和范围检索。以下核对主服务 **v0.5.7**，于 2026-12-01 发布，开源服务端采用 AGPLv3。[OpenViking 发行版](https://github.com/volcengine/OpenViking/releases/tag/v0.5.7) · [开源服务端与部署方式](https://github.com/volcengine/OpenViking/blob/v0.5.7/README.md)
 
 | 使用场景 | 优先选择 | 理由 |
 | --- | --- | --- |
 | 员工重新打开同一个对话，希望从上一步继续 | AgentScope + 现有 PG | 保存原会话消息及执行状态，应用重启后恢复；保留独立、可验证的恢复路径。[AgentScope SQL 存储](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/app/storage/_sql/_storage.py) |
 | 一个应用希望在新对话中记住偏好或任务经验，交付与数据均由该团队管理 | ReMe | AgentScope v2.0.12 提供进程内中间件和工作区示例，接入成本低。ReMe 本身也能单独运行 HTTP 服务；若用于全公司，仍需验证多应用身份映射、隔离和回收。[AgentScope 定版示例](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/examples/long_term_memory/reme/README.md) · [ReMe HTTP 模式](https://github.com/agentscope-ai/ReMe/blob/v0.4.2.3/docs/en/quick_start.md) |
-| 多个独立应用统一调用记忆，需要按员工、应用授权、纠正和遗忘 | OpenViking 共享服务 | 可让多个应用共用一套服务和模型，按身份与范围读写。平台维护一个 AgentScope 公共包适配 HTTP/SDK。上游另有 DSH 插件，可单独评估入口侧的个人记忆。[租户与检索隔离](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/concepts/11-multi-tenant.md) · [DSH 插件](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/agent-integrations/17-dsh.md) |
+| 多个独立应用统一调用记忆，需要按员工、应用授权、纠正和遗忘 | OpenViking 共享服务 | 可让多个应用共用一套服务和模型，按身份与范围读写。平台维护一个 AgentScope 公共包适配 HTTP/SDK。上游另有 DSH 插件，可单独评估开发会话的个人记忆。[租户与检索隔离](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/concepts/11-multi-tenant.md) · [DSH 插件](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/agent-integrations/17-dsh.md) |
 
 **一次读写怎么走。** 员工在报警助手里确认“以后先给我看规程条款号”。写入时，业务应用提交这条获准保存的事实及来源运行 ID，公共包选择目标身份与记忆范围，将最小必要内容写入 OpenViking 的会话并提交抽取。产生归档时，服务返回 `accepted` 和 `task_id`，平台跟踪后台任务直至完成。下一次新对话按同一授权范围检索，将相关偏好交给 AgentScope。当前有效的规程条款仍由 WeKnora 按员工权限获取。若记忆服务超时，这次查询仍可继续，使用默认展示方式。[会话与异步抽取 API](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/api/05-sessions.md)
 
 **共享实例的隔离设计。** 建议试点将“企业租户 × 业务应用 × 环境”映射为 OpenViking `account`，员工映射为该账号内的 `user`，由受信服务根据已验证的调用身份选择。这样，同一员工切换到交接班助手时，默认取得另一份应用私有记忆。OpenViking 的 `peer` 只收窄用户目录下的特定 peer 子树，空范围检索仍可能包含用户根目录与租户共享资源。普通 Agent 只获得绑定的读写范围。将来如要跨应用复用某项偏好，建议显式选取可共享条目，在员工授权后写入独立共享范围，并记录来源、使用方和撤销状态。这个映射是平台设计，需验证账号与凭据数量的运维成本。[定版权限规则与 peer 边界](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/concepts/11-multi-tenant.md)
 
-**DSH 与业务 Agent 各有接入点。** 上游 DSH 插件支持自动召回和会话采集，适合验证 DSH 自身的个人记忆。官方说明其 MCP 代理按 DSH profile 运行，部分工具使用进程级 peer。企业多人共用入口时需要验证员工身份如何传入。业务 Agent 通过公共包独立使用自己的身份和记忆策略，同一次业务调用指定一个记忆写入方，避免入口与后端重复保存。Skill 的发布版本仍由 Nacos 管理。[DSH 集成能力与作用域](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/agent-integrations/16-capability-reference.md)
+**开发会话与业务记忆。** 上游 DSH 插件支持自动召回和会话采集，可用于开发人员在构建应用时的个人记忆。官方说明其 MCP 代理按 DSH profile 运行，部分工具使用进程级 peer。多人使用 DSH 时需验证开发者身份如何传入并隔离开发会话。正式业务请求由独立页面或 API 进入业务 Agent，应用后端通过公共包按实际调用者身份和应用策略读写业务记忆。Skill 的发布版本仍由 Nacos 管理。[DSH 集成能力与作用域](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/agent-integrations/16-capability-reference.md)
 
 **与现网的组合。** 在指定 Linux 主机上用 Compose 运行一个 OpenViking HTTP 服务，给文件系统工作区挂持久卷，向量索引用已有 PG 的独立库。v0.5.7 的该后端要求 目标库在 `public` schema 启用 **pgvector ≥0.8.0**，向量后端属于服务集群级配置；PostgreSQL 17 与扩展版号要分别核对。当前适配的原生 HNSW 支持至多 2000 维，4096 维可先用精确检索验证。备份恢复须同时覆盖向量索引和工作区正文。记忆抽取与向量生成分别配置模型，通过 LiteLLM 对接内网兼容端点，先验证聊天模型抽取质量、embedding 端点及输出维度。Milvus、ES 继续服务已有知识库。[pgvector 后端](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/guides/25-pgvector.md) · [模型与文件存储配置](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/guides/01-configuration.md) · [服务部署](https://github.com/volcengine/OpenViking/blob/v0.5.7/docs/en/guides/03-deployment.md)
 
@@ -93,29 +93,29 @@
 
 ## 四、Nacos 怎么同时管理 MCP、Skill、Prompt 和 Agent
 
-截至 2026-12-02，核对的最新正式版是 **Nacos 3.3.1**，发布于 11 月 27 日。3.3 系列支持协议中立的 Agent 注册与发现（RAD）。可把 Nacos 用在两个位置：构建或启动时解析应用获准的资源，发布后让 DSH 找到正确的应用端点。建议每种资源只保留一个发布版本来源，GitLab 用于源码和评审，Nacos 提供已发布定义，管理面 PG 维护企业授权与实际交付记录。[3.3.1 发行记录](https://github.com/alibaba/nacos/releases/tag/3.3.1) · [3.3.0 能力说明](https://github.com/alibaba/nacos/releases/tag/3.3.0) · [3.3.1 客户端路径定义](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/constant/Constants.java)
+截至 2026-12-02，核对的最新正式版是 **Nacos 3.3.1**，发布于 11 月 27 日。3.3 系列支持协议中立的 Agent 注册与发现（RAD）。可把 Nacos 用在两个位置：构建或启动时解析应用获准的资源，发布时让管理面核对业务 Agent 的版本与端点。建议每种资源只保留一个发布版本来源，GitLab 用于源码和评审，Nacos 提供已发布定义，管理面 PG 维护企业授权与实际交付记录。[3.3.1 发行记录](https://github.com/alibaba/nacos/releases/tag/3.3.1) · [3.3.0 能力说明](https://github.com/alibaba/nacos/releases/tag/3.3.0) · [3.3.1 客户端路径定义](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/constant/Constants.java)
 
 | 注册对象 | Nacos 提供什么 | AgentOS 如何使用 |
 | --- | --- | --- |
 | MCP | `GET /nacos/v3/client/ai/mcp` 获取指定版本的服务描述 | 公共包解析获准工具、传输方式和端点，创建 AgentScope MCP 客户端。调用时由工具服务校验员工对具体设备和操作的权限。检测工具契约变更时用新版本做回归。 |
 | Skill | `GET /nacos/v3/client/ai/skills` 下载指定版本的 ZIP | DSH 可在构建时把批准的 Skill 随镜像交付，或由应用启动时装入工作区。固定版本，审查附带脚本和依赖。需要执行动态脚本时使用任务沙箱。[Workspace 接口](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/workspace/_base.py) |
 | Prompt | `GET /nacos/v3/client/ai/prompt` 读取已发布的模板与变量 | 公共包按 key 和版本取模板，校验变量并渲染。应用记录实际模板版本。Langfuse 关联本次运行和评分，Prompt 的发布以 Nacos 为准。[Prompt 注册](https://nacos.io/docs/latest/manual/user/ai/prompt-registry/) |
-| 已发布的 Agent | `GET /nacos/v3/client/ai/agents` 按命名空间、Agent 名、版本等条件发现协议及端点，还支持搜索、监听与运行端点登记 | DSH 查员工获准的应用后，由平台解析允许发布的版本和实际地址。首选现有 HTTP 业务契约和固定内网入口；需要 A2A 时再实现 A2A，并在对应调用接口中登记 AgentCard。协议、版本、流式响应、取消与错误语义由调用双方约定。[Agent 调用接口模型](https://github.com/alibaba/nacos/blob/3.3.1/api/src/main/java/com/alibaba/nacos/api/ai/model/agent/AgentCallInterface.java) · [RAD 发现](https://nacos.io/docs/latest/manual/user/ai/rad-discovery/) |
+| 已发布的 Agent | `GET /nacos/v3/client/ai/agents` 按命名空间、Agent 名、版本等条件发现协议及端点，还支持搜索、监听与运行端点登记 | 管理面按环境和发布版本发现 Agent 的实际地址，核对后分发独立页面和 API 接入信息。首选现有 HTTP 业务契约和固定内网入口；需要 A2A 时再实现 A2A，并在对应调用接口中登记 AgentCard。协议、版本、流式响应、取消与错误语义由调用双方约定。[Agent 调用接口模型](https://github.com/alibaba/nacos/blob/3.3.1/api/src/main/java/com/alibaba/nacos/api/ai/model/agent/AgentCallInterface.java) · [RAD 发现](https://nacos.io/docs/latest/manual/user/ai/rad-discovery/) |
 
-**AgentSpec 可以后置。** Nacos 中的“运行服务在哪里”与“分发一套 Agent 规格”分别有 API。3.3.1 的 AgentSpec 导入器解析内含 `manifest.json` 的规格包，并检查包括 `worker.suggested_name` 在内的字段；读取 API 返回规格内容和关联资源。首期让 GitLab 工程清单继续保存业务依赖。以后确需向其他工具分发兼容规格时，从清单生成符合其约束的包。DSH 如需按关键词搜索多种能力，可另用 ARD 做跨资源发现；调用一个已获准的应用时走 RAD 精确发现。[AgentSpec 导入实现](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/utils/AgentSpecZipParser.java) · [AgentSpec 读取 API](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentSpecClientController.java) · [AI 资源发现](https://nacos.io/en/docs/latest/manual/user/ai/ai-registry-overview/)
+**AgentSpec 可以后置。** Nacos 中的“运行服务在哪里”与“分发一套 Agent 规格”分别有 API。3.3.1 的 AgentSpec 导入器解析内含 `manifest.json` 的规格包，并检查包括 `worker.suggested_name` 在内的字段；读取 API 返回规格内容和关联资源。首期让 GitLab 工程清单继续保存业务依赖。以后确需向其他工具分发兼容规格时，从清单生成符合其约束的包。构建时如需搜索可复用能力，可用 ARD 做跨资源发现。管理面可用 RAD 精确核对已发布版本及端点。[AgentSpec 导入实现](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/utils/AgentSpecZipParser.java) · [AgentSpec 读取 API](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentSpecClientController.java) · [AI 资源发现](https://nacos.io/en/docs/latest/manual/user/ai/ai-registry-overview/)
 
-### 从 Compose 发布到 DSH 可见
+### 从 Compose 发布到页面和 API 可用
 
 1. **创建。** 管理面分配稳定 `app_id`，在 PG 关联负责人、GitLab 工程、环境、Nacos 命名空间和 `agentName`。应用清单声明资源版本，环境绑定核准端点、配额与凭据引用。AgentScope 公共包按 v2 接口装配。社区 Nacos Python 扩展已有旧版 AgentScope 接口依赖，纳入模板前需用 v2.0.12 跑通整组接口。[社区扩展实现](https://github.com/nacos-group/agentscope-extensions-nacos/blob/main/python/agentscope_extension_nacos/mcp/agentscope_nacos_mcp.py) · [AgentScope v2 MCP 接口](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/mcp/__init__.py)
 2. **发布。** 管理面核验发布权并创建 `release_id`；Jenkins 把特定镜像部署到指定 Linux 主机的 Compose 项目。业务冒烟及评测通过后，管理面提交 Nacos 定义，确认版本上线、精确发现的入口可达，且该入口返回候选应用的发布标识，再向目标人群开放。首期优先登记稳定网关或主机服务地址；使用动态端点时另处理保活、健康筛选和下线。[Nacos 生命周期操作](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentAdminController.java) · [客户端发现与端点](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentClientController.java)
-3. **调用、重试与回退。** DSH 只展示员工获准的应用，按环境与发布记录解析协议和端点；业务后端验证调用者，源系统验证数据权。固定入口背后有多个修订时需验证真实路由或保留版本化地址。注册超时先回读该版本，用同一个发布 ID 对账。候选版本部署或登记失败时保持原分发指向，回退同时核对实际镜像、资源版本和端点。DSH 页面、独立对话页及 API 使用同一应用版本。
+3. **调用、重试与回退。** 员工打开已分发的应用独立页面，业务系统使用获准的 API。应用后端验证调用者，源系统校验数据访问权。固定入口背后有多个修订时需验证真实路由或保留版本化地址。注册超时先回读该版本，用同一个发布 ID 对账。候选版本部署或登记失败时保持原分发指向，回退同时核对实际镜像、资源版本和端点。回退后验证独立页面和 API 均指向预期发布版本。
 4. **部署与存储。** 可先在内网以 Docker 运行 Nacos，复用现有 PG 实例，为其单建数据库和账号并使用发行版匹配的初始化脚本。应用通过注册中心 API 访问定义。生产可用性、备份恢复、权限策略与故障时已发布应用如何使用最后一个获准版本，在试点中单独验证。[Nacos Docker 部署](https://nacos.io/en/docs/latest/quickstart/quick-start-docker/) · [3.3.1 数据源配置](https://github.com/alibaba/nacos/blob/3.3.1/distribution/conf/application.properties)
 
 <a id="evaluation"></a>
 
 ## 五、Agent 评测怎么做，为什么会出现 Jenkins
 
-**评测可以在没有 Jenkins 的情况下完整运行。** 建议首期交付一个可从命令行运行的 Python 执行器，并支持 DSH 调用同一入口。业务团队给出“怎样才算答对”，执行器用测试身份请求候选 Agent，从最终回答和真实执行步骤采集证据。Langfuse 组织数据集、实验、轨迹和分数。只有发布流程要自动拦截不合格版本时，才让现有 Jenkins 读取执行结果。[Langfuse SDK 实验](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) · [CI 集成](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd)
+**评测可以在没有 Jenkins 的情况下完整运行。** 建议首期交付一个可从命令行运行的 Python 执行器，并支持从 DSH 开发预览发起同一评测。业务团队给出“怎样才算答对”，执行器用测试身份请求候选 Agent，从最终回答和真实执行步骤采集证据。Langfuse 组织数据集、实验、轨迹和分数。只有发布流程要自动拦截不合格版本时，才让现有 Jenkins 读取执行结果。[Langfuse SDK 实验](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) · [CI 集成](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd)
 
 | 谁负责 | 评测职责 | 具体交付 |
 | --- | --- | --- |
@@ -145,21 +145,23 @@
 
 ```mermaid
 flowchart LR
-  D["DSH 调用插件"] -->|"查获准应用"| P["AgentOS 管理面"]
+  D["DSH 开发入口"] -->|"发起发布"| P["AgentOS 管理面"]
   P -->|"发现已发布版本和地址"| N["Nacos 注册中心"]
-  D -->|"携带员工身份调用"| A["业务 Agent · AgentScope"]
+  U["员工 · 应用独立页面"] -->|"提交任务"| A["已发布业务 Agent · AgentScope"]
+  C["业务系统"] -->|"通过应用 API 提交任务"| A
   A -.->|"启动时按绑定装配 MCP、Skill、Prompt"| N
   A -->|"模型别名"| L["LiteLLM → vLLM"]
   A -->|"按员工权限检索"| K["WeKnora"]
   A -->|"结构化任务输入"| S["专用模型服务 / 业务 MCP"]
-  E["Python 评测执行器"] -->|"测试身份调用候选版本"| A
+  D -->|"开发预览"| E["Python 评测执行器"]
+  E -->|"测试身份运行样例"| T["候选 Agent · 测试环境"]
   A -.->|"运行轨迹"| F["Langfuse"]
   E -.->|"数据集、实验与分数"| F
 ```
 
 | 架构位置 | 本次选型怎样落进去 | 职责边界 |
 | --- | --- | --- |
-| L1 入口与交互 | DSH 开发插件创建工程、申请预览和发起评测，调用插件展示获准应用并解析入口。独立对话页和业务 API 共用该应用后端。 | 入口传递可信身份和用户意图。员工授权由管理面与业务服务核验。 |
+| L1 入口与交互 | DSH 开发插件创建工程、申请预览、发起评测和发布。上线后，员工使用该应用的独立页面，业务系统调用其 API，两者共用应用后端。 | 入口传递可信身份和用户意图。员工授权由管理面与业务服务核验。 |
 | L2 业务 Agent | AgentScope 循环、场景提示词、工具选择和固定规则在独立业务仓库中。 | 团队决定何时查设备、检索规程、调用模型或保存记忆，研发可在原仓库接手调优。 |
 | L3 开发框架与复用 | 企业公共包提供模型客户端、WeKnora 检索工具、Nacos 资源装配、会话与 OTel 上下文。模板生成业务源码，提供测试与评测入口。 | 平台维护公共包和模板。业务应用固定版本，通过回归后独立升级。 |
 | L4 共享 AI 服务 | vLLM/LiteLLM、WeKnora、专用推理、远程 MCP、共享记忆（优先试点 OpenViking）、OpenSandbox、Langfuse，分别提供在线端点或状态；Nacos 分发资源，评测按需运行。 | 服务方管接口、数据、容量和实际访问控制。远程工具在线执行，已批准的 Prompt 与 Skill 可装入应用随版本使用。 |
@@ -174,8 +176,8 @@ flowchart LR
 | --- | --- | --- |
 | 1．知识库、应用与身份负责人 | 现有报警助手模板 + WeKnora + LiteLLM + PG + Langfuse。登记实际 WeKnora/Langfuse/PG 版本、库范围、检索后端、嵌入模型与数据权限来源。 | 两名员工查询同一报警，只得到各自获准的文档；无权限、无资料、服务故障三种结果可区分。规程更新、撤权和删除各测一次，引用可定位。 |
 | 2．平台与业务质量负责人 | 用同一组 E101 样例运行基线与候选。先从研发命令行执行，再从 DSH 发起；发布流程复用同一执行器。 | 正常、缺型号、越权、资料缺失、工具失败均有实际记录。故意让一个用例超时、一个回答引用错条款，能分别识别执行不完整与质量失败，并定位到对应轨迹。 |
-| 3．平台发布与应用负责人 | Nacos 登记设备 MCP、规程引用 Skill、Prompt 和两个已发布的业务 Agent。按两个应用分别创建环境绑定。 | 报警助手和交接班助手复用相同资源但单独授权。只给一个应用升级 Skill 再回退，另一应用继续使用原版；模拟注册失败，DSH 仍可调用上个健康版本。 |
+| 3．平台发布与应用负责人 | Nacos 登记设备 MCP、规程引用 Skill、Prompt 和两个已发布的业务 Agent。按两个应用分别创建环境绑定。 | 报警助手和交接班助手复用相同资源但单独授权。只给一个应用升级 Skill 再回退，另一应用继续使用原版；模拟注册失败，验证独立页面和 API 仍能访问上个健康版本。 |
 | 4．算法与推理运维负责人，可与前三项并行 | 选择一个真实模型，在指定 Compose 主机跑通原框架或 ONNX 后端、受控模型路由和 Agent 工具。 | 输出与标注和训练端对齐，记录精度、并发、p95、资源占用、失败语义及回退结果。有实测瓶颈才进行 Triton 的同条件对比。 |
 | 5．平台与应用负责人，可独立试点 | 两个 Agent 共用 OpenViking 测试实例，使用各自的账号绑定和两名测试员工。 | 验证新会话召回、跨应用/用户隔离、纠正和遗忘；比较正确召回率、额外延迟与模型用量。 |
 
-**目前能确定的是组合和职责。** 公开版本具备上述接入点；现场还需取得专用模型样本和硬件规格、WeKnora 的版本及员工授权映射、现有 LiteLLM 透传能力、Langfuse SDK 兼容版本和 Nacos 到 DSH 的发布回读结果。本次为官方资料及定版源码调研，尚未连接公司内网服务进行运行验证。
+**目前能确定的是组合和职责。** 公开版本具备上述接入点；现场还需取得专用模型样本和硬件规格、WeKnora 的版本及员工授权映射、现有 LiteLLM 透传能力、Langfuse SDK 兼容版本，并核对管理面从 Nacos 回读的端点与页面、API 实际访问的发布版本。本次为官方资料及定版源码调研，尚未连接公司内网服务进行运行验证。

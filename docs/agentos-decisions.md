@@ -6,7 +6,7 @@
 
 | 能力 | 当前选择 | 状态 | 待验证事项 | 调研依据 |
 | --- | --- | --- | --- | --- |
-| 入口与应用开发 | DSH 是员工构建和调用入口。业务 Agent 以独立源码和前后端交付，AgentScope Python 承载循环，企业模板和公共包提供复用。 | 已有 DSH。已选待接入 AgentScope。拟建设插件、模板与公共包。 | 从模板生成可运行工程，经 DSH 和独立页面调用同一后端，研发能在原仓库接手。 | [框架比较](research/agentscope-and-langchain-for-enterprise.md) · [平台职责对照](research/hiagent-and-agentkit.md) |
+| 入口与应用开发 | DSH 仅作为开发入口，用于创建、预览、评测和发起发布。已发布应用由员工通过各自的独立页面使用，或由业务系统通过其 API 调用。业务 Agent 以独立源码和前后端交付，AgentScope Python 承载循环，企业模板和公共包提供复用。 | 已有 DSH。已选待接入 AgentScope。拟建设 DSH 开发插件、模板与公共包。 | 验证 DSH 创建与测试预览。发布后分别从独立页面和 API 调用同一后端，核验调用权及结果，研发可在原仓库接手。 | [框架比较](research/agentscope-and-langchain-for-enterprise.md) · [平台职责对照](research/hiagent-and-agentkit.md) |
 | 大模型 | vLLM 提供推理，LiteLLM 向应用提供 OpenAI 兼容接口。 | 已有 | 按应用凭据验证流式响应、工具调用、模型别名和用量关联。 | [模型与现有服务](research/agentscope-shared-ai-services.md#services) |
 | ML / DL / CV 专用推理 | 用 FastAPI 构建服务模板。可转换且精度达标时用 ONNX Runtime，其余采用原框架。需要 GPU 批处理时再比较 Triton。 | 拟建设模板。备选 Triton。 | 用真实模型比较训练端和服务端输出，验证网关路由、延迟和版本回退。 | [小模型服务](research/agentscope-shared-ai-services.md#specialized-models) |
 | 企业知识检索 | 接 WeKnora 检索 API，权限定为员工与应用可读范围的交集。沿用知识库实际使用的索引。 | 已有 WeKnora、Milvus 和 ES。拟建设权限适配。 | 用不同权限员工查同一手册，验证引用、撤权和文档删除。 | [知识库接入](research/agentscope-shared-ai-services.md#knowledge-storage) |
