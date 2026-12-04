@@ -2,515 +2,261 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>企业 AgentOS · 平台架构与应用设计</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企业 AgentOS · AgentScope 平台架构</title>
 <style>
+:root{color-scheme:light;--paper:#f5f5f5;--white:#fff;--ink:#263347;--muted:#4f5d70;--rule:#c3cbd2;--navy:#365b7c;--blue:#285f93;--wash:#eaf1f6;--orange:#a54b29;--warm:#f9e9df;--sans:Geist,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;--serif:"Instrument Serif",Georgia,"Songti SC",SimSun,serif;--mono:"Geist Mono",Consolas,monospace}
 *{box-sizing:border-box}
-:root{color-scheme:light;--paper:#f5f5f5;--ink:#2d3142;--muted:#4f5d75;--rule:#c5c9ce;--accent:#eb6c36;--link:#2e5aa8;--sans:Geist,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;--serif:"Instrument Serif",Georgia,"Songti SC",SimSun,serif;--mono:"Geist Mono",Consolas,monospace}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);overflow-wrap:break-word}
-main,header,nav,footer{width:min(calc(100% - 64px),1360px);margin-inline:auto}
-header{margin-top:36px;border-top:4px solid var(--ink);padding:28px 0 24px}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 var(--sans);overflow-wrap:break-word}
+.page{max-width:1440px;width:calc(100% - 64px);margin-inline:auto}
+header{border-top:4px solid var(--ink);padding:18px 0 12px}
 h1,h2,h3,p,figure,dl,dd{margin:0}
-h1{font-size:clamp(36px,4.75vw,74px);line-height:1.1;letter-spacing:-.04em;font-weight:600}
-h1 span{font:normal 1.24em/1 var(--serif);letter-spacing:-.055em}
-header .lede{color:var(--muted);font-size:clamp(16px,1.35vw,21px);margin-top:16px;max-width:62em}
-header .topline{display:flex;align-items:center;gap:12px;color:var(--muted);font:13px var(--mono);margin-bottom:18px}
-.topline:before{content:"";height:3px;width:32px;background:var(--accent)}
-nav{display:flex;flex-wrap:wrap;gap:0;border-block:1px solid var(--rule);padding:10px 0}
-nav a{font-size:15px;padding:4px 24px 4px 0;color:var(--ink);text-decoration:none}
-nav a:hover,nav a:focus-visible{color:var(--link);text-decoration:underline}
-:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-section{margin:54px 0 64px;scroll-margin-top:16px}
-.head{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px;row-gap:6px;margin-bottom:20px}
-h2{font-size:clamp(25px,2.3vw,38px);line-height:1.3;letter-spacing:-.04em}
-.head p,figcaption,.scope{color:var(--muted)}
+h1{font-size:clamp(28px,3vw,45px);line-height:1.2;letter-spacing:-.035em}
+h1 span{font:normal 1.13em/1 var(--serif)}
+header p,.intro,figcaption,.muted{color:var(--muted)}
+header p{margin-top:6px}
+nav,.section-head,footer{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 24px}
+nav{padding:8px 0;border-block:1px solid var(--rule)}
+nav a{font-size:14px;text-decoration:none;color:var(--ink);font-weight:600}
+a{color:var(--blue);text-underline-offset:.2em}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section{margin:32px 0 52px;scroll-margin-top:12px}
+#architecture{margin-top:18px}
+.section-head{justify-content:space-between;margin-bottom:10px}
+.section-head a,footer{font-size:14px}
+h2{font-size:clamp(24px,2.2vw,34px);line-height:1.25}
+h3{font-size:20px;line-height:1.4}
 figure{border-block:1px solid var(--rule)}
-.diagram{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
-svg{width:100%;min-width:1280px;height:auto;display:block}
-figcaption{font-size:14px;padding:12px 8px;border-top:1px solid var(--rule)}
-svg text{font-family:var(--sans);fill:var(--ink)}
-.sv-col,.sv-sub,.sv-label{font-size:14px;fill:var(--muted)}.sv-col{font-weight:650}
-.sv-body,.sv-map{font-size:16px}.sv-map{font-weight:550}
-.sv-id{font:600 13px var(--mono);fill:var(--muted)}
-.sv-layer{font-size:21px;font-weight:650}.sv-panel{font-size:25px;font-weight:650}
-.sv-em{font-size:19px;font-weight:650}
-.paper{fill:var(--paper)}.rule{stroke:var(--rule);stroke-width:1}
-.band{fill:#fdfdfc;stroke:var(--rule)}.band.kit{fill:#f9ece5;stroke:#d19b81}
-.govern{fill:#e9edf1;stroke:#b2bbc5}
-.node{fill:#fff;stroke:#8e98a4;stroke-width:1.2}.node.focal{fill:#f9e8df;stroke:#c4643a;stroke-width:2}
-.edge{fill:none;stroke-width:1.6}.edge.build{stroke:var(--muted)}.edge.call{stroke:var(--link)}.edge.report{stroke:#697281}.edge.dash{stroke-dasharray:5 4}
+.diagram{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
+svg{width:100%;min-width:1280px;display:block;height:auto}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:16px}
+svg .title{font-size:21px;font-weight:650}svg .small{font-size:14px;fill:var(--muted)}
+svg .strong{font-weight:650}svg .core{font-size:26px;font-weight:650;fill:#823e26}
+svg .layer{font:600 14px var(--mono);fill:var(--muted);letter-spacing:.03em}
+svg .surface{fill:#fff;stroke:#a7b4c0}svg .kit{fill:#f1f4f6;stroke:#adbac5}
+svg .gov{fill:var(--wash);stroke:#a2b5c4}svg .runtime{fill:#fffdfb;stroke:#9a7969;stroke-width:1.5}
+svg .frame{fill:var(--warm);stroke:#b67453;stroke-width:1.5}
+svg .rule{stroke:#c2ccd4;stroke-width:1}
+svg .build,svg .call,svg .async,svg .check{fill:none;stroke-width:1.8}
+svg .build{stroke:#556274;marker-end:url(#arrow-build)}
+svg .call{stroke:var(--blue);marker-end:url(#arrow-call)}
+svg .async,svg .check{stroke:var(--navy);stroke-dasharray:5 4;marker-end:url(#arrow-side)}
+figcaption{font-size:14px;padding:8px 0}
 .hint{display:none;color:var(--muted);font-size:13px}
-h3{font-size:21px;margin:28px 0 12px}
-table{border-collapse:collapse;width:100%;line-height:1.55}thead th{text-align:left;font-weight:550;color:var(--muted);background:#eaedef;font-size:14px}
-td,th{padding:13px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
-tbody th{text-align:left;font-weight:620}td{font-size:15px}
-.strip{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:1px solid var(--rule);margin-top:12px}
-.strip div{position:relative;padding:18px 32px 18px 0}.strip div+div{padding-left:24px;border-left:1px solid var(--rule)}
-.strip div+div:before{content:"→";position:absolute;left:-.65em;top:1.2em;background:var(--paper);color:var(--muted)}
-.strip small{display:block;color:var(--muted);font-size:14px}
-.memory,.repeat{padding:14px 18px;background:#e9edf1;margin-top:16px;border-left:3px solid var(--muted);font-size:15px}
-.intents{border-block:1px solid var(--rule)}.intents>div{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 8px;align-items:baseline}
-.intents>div+div{border-top:1px solid var(--rule)}.intents dt{font-weight:650}.intents dd:last-child{color:var(--muted)}
-.timeline{list-style:none;padding:0;margin:16px 0}.timeline li{position:relative;padding:14px 0 16px 28px;border-left:1px solid var(--rule);margin-left:6px;display:grid;grid-template-columns:minmax(150px,.65fr) minmax(0,2.2fr) minmax(0,1fr);gap:18px;align-items:baseline}
-.timeline li:before{content:"";position:absolute;width:9px;height:9px;left:-5px;top:24px;background:var(--muted);border-radius:50%}
-.timeline li:nth-child(5):before{background:var(--accent)}
-.timeline .who{font-weight:650}.timeline .what,.timeline .out{font-size:15px}.out{color:var(--muted)}
-footer{border-top:1px solid var(--rule);padding:13px 0 30px;font-size:14px;color:var(--muted)}
-@media(max-width:1343px){.hint{display:block;margin:0 0 8px}}
-@media(max-width:760px){main,header,nav,footer{width:calc(100% - 32px)}header{margin-top:18px}section{margin:36px 0 44px}.strip{display:block}.strip div,.strip div+div{border:0;padding:10px 6px}.strip div+div{border-top:1px solid var(--rule)}.strip div+div:before{content:none}.intents>div{grid-template-columns:1fr;gap:3px}.timeline li{grid-template-columns:1fr;gap:4px}table,tbody,tr,td,th{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tbody tr{padding:10px 2px;border-bottom:1px solid var(--rule)}tbody td,tbody th{border:0;padding:3px 0}td[data-label]:before{content:attr(data-label) "　";color:var(--muted);font-size:13px}.head{display:block}.head p{margin-top:6px}}
-@media print{main,header,nav,footer{width:100%}nav,.hint{display:none}.diagram{overflow:visible}svg{min-width:0}figure,tr,.intents>div,.timeline li{break-inside:avoid}section{margin:20px 0}header{margin-top:0}}
+.flow{margin-top:20px}.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0;padding:0;border-block:1px solid var(--rule)}
+.steps li{position:relative;padding:12px 24px 12px 0}.steps li+li{border-left:1px solid var(--rule);padding-left:18px}
+.steps li+li:before{content:"→";position:absolute;left:-.52em;top:12px;color:var(--navy);background:var(--paper)}
+.steps strong,.steps span{display:block}.steps span,.example{font-size:14px;color:var(--muted)}
+.example{border-left:3px solid #a66e53;padding:5px 14px;margin-top:12px}.example strong{color:var(--ink)}
+.intro{margin-bottom:14px;max-width:75em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.card{padding:16px 20px 18px;background:var(--white);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.card h3{font-size:18px;margin-bottom:8px}.card dl{display:grid;grid-template-columns:5.3em 1fr;gap:4px 8px;font-size:15px}
+.card dt{color:var(--navy);font-weight:600}.card dd{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+thead{background:var(--wash);color:var(--muted)}tbody th{min-width:10em}tbody th small{display:block;color:var(--muted);font-weight:400}
+footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
+.intents{border-block:1px solid var(--rule);margin-bottom:24px}
+.intents>div{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1.4fr);gap:16px;padding:12px 8px;align-items:baseline}
+.intents>div+div{border-top:1px solid var(--rule)}.intents dt,.timeline .who{font-weight:650}
+.intents dd:last-child,.timeline .out,#case .section-head p{color:var(--muted)}
+.timeline{list-style:none;padding:0;margin:12px 0 16px}
+.timeline li{position:relative;display:grid;grid-template-columns:minmax(140px,.65fr) minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:baseline;border-left:1px solid var(--rule);margin-left:6px;padding:12px 0 12px 24px}
+.timeline li::before{content:"";position:absolute;width:9px;height:9px;left:-5px;top:20px;background:var(--muted);border-radius:50%}
+.timeline li:nth-child(5)::before{background:var(--orange)}.timeline .what,.timeline .out{font-size:15px}
+.repeat{padding:12px 16px;background:var(--wash);border-left:3px solid var(--navy)}
+@media(max-width:1343px){.hint{display:block}}
+@media(max-width:780px){
+ .intents>div,.timeline li{grid-template-columns:1fr;gap:3px}
+ .page{width:calc(100% - 32px)}section{margin:24px 0 36px}.section-head{gap:4px 14px}
+ .cards,.steps{grid-template-columns:1fr}.steps li,.steps li+li{border:0;padding:7px 0}.steps li+li{border-top:1px solid var(--rule)}.steps li+li:before{content:none}
+ .card{padding:14px}.card dl{grid-template-columns:4.6em 1fr}
+ table,tbody,tr,th,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tbody tr{padding:10px 0;border-bottom:1px solid var(--rule)}tbody th,tbody td{border:0;padding:2px 0}td[data-label]:before{content:attr(data-label) "　";font-weight:600;color:var(--navy)}
+}
+@media print{.page{width:100%}nav,.hint{display:none}.diagram{overflow:visible}svg{min-width:0}figure,.card,tr{break-inside:avoid}section{margin:16px 0}}
 </style>
 </head>
 <body>
-<header>
-  <div class="topline"><time datetime="2026-12-03">2026.12.03</time>　架构设计基准</div>
-  <h1>企业 <span>AgentOS</span></h1>
-  <p class="lede">DSH 只作为开发入口，支持创建、预览和发起发布。上线后，员工使用各业务 Agent 的独立页面，业务系统通过其 API 调用。研发在原仓库接手优化。</p>
+<header class="page">
+  <h1>企业 <span>AgentOS</span> 平台设计</h1>
+  <p>每个业务应用用 AgentScope 运行自己的 Agent，跨应用复用由企业模板、公共包和共享服务承担。</p>
 </header>
-<nav aria-label="章节目录"><a href="#architecture">总体架构</a><a href="#reuse">平台能力与复用</a><a href="#flows">构建与调用</a><a href="#case">入口与报警助手</a></nav>
-<main>
+<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#reuse">共享 AI 服务</a><a href="#decisions">选型决策</a><a href="#case">设备报警助手</a></nav>
+<main class="page">
 <section id="architecture" aria-labelledby="a-h">
-<div class="head"><h2 id="a-h">五层架构，一个管理面</h2><p>DSH 支持开发，独立页面和 API 连接运行在 Linux 主机上的业务 Agent。</p></div>
-<p class="hint">可横向滚动查看全图。</p>
-<figure><div class="diagram" tabindex="0" role="region" aria-label="可横向滚动的分层架构图">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 768" role="img" aria-labelledby="layers-title layers-desc">
-<title id="layers-title">AgentOS 五层架构与管理面</title>
-<desc id="layers-desc">五层架构列出已有设施、已选组件、拟建设能力和试点。管理面负责授权与发布，Nacos 提供版本和端点发现。</desc>
-<rect x="0" y="0" width="1280" height="768" rx="0" class="paper"/>
-<text x="32" y="34" class="sv-col">层次与职责</text>
-<text x="276" y="34" class="sv-col">平台能力</text>
-<text x="592" y="34" class="sv-col">组件或实现</text>
-<g>
-<rect x="20" y="56" width="900" height="88" rx="0" class="band"/>
-<text x="36" y="77" class="sv-id">L1</text>
-<text x="36" y="105" class="sv-layer">入口与交互</text>
-<text x="36" y="126" class="sv-sub">构建应用与使用应用</text>
-<text x="276" y="81" class="sv-body">自然语言创建和修改应用</text>
-<text x="592" y="81" class="sv-map">已有 · DSH</text>
-<text x="276" y="105" class="sv-body">开发预览、评测、发起发布</text>
-<text x="592" y="105" class="sv-map">拟建设 · DSH 开发插件</text>
-<text x="276" y="129" class="sv-body">已发布应用的业务调用</text>
-<text x="592" y="129" class="sv-map">各 Agent 的独立页面或 API</text>
-</g>
-<g>
-<rect x="20" y="144" width="900" height="88" rx="0" class="band"/>
-<text x="36" y="165" class="sv-id">L2</text>
-<text x="36" y="193" class="sv-layer">业务 Agent 应用</text>
-<text x="36" y="214" class="sv-sub">每个场景独立发布</text>
-<text x="276" y="169" class="sv-body">Agent 循环、工具选择</text>
-<text x="592" y="169" class="sv-map">已选待接入 · AgentScope</text>
-<text x="276" y="193" class="sv-body">业务规则、专用工具、场景提示词</text>
-<text x="592" y="193" class="sv-map">业务团队维护应用源码</text>
-<text x="276" y="217" class="sv-body">应用前端、独立对话界面</text>
-</g>
-<g>
-<rect x="20" y="232" width="900" height="92" rx="0" class="band kit"/>
-<text x="36" y="253" class="sv-id">L3</text>
-<text x="36" y="281" class="sv-layer">开发框架与复用</text>
-<text x="36" y="302" class="sv-sub">把通用接入写一次</text>
-<text x="276" y="259" class="sv-body">框架与工具扩展接口</text>
-<text x="592" y="259" class="sv-map">已选待接入 · AgentScope</text>
-<text x="276" y="283" class="sv-body">工程模板、公共 Python 包</text>
-<text x="592" y="283" class="sv-map">拟建设 · 模板与公共包</text>
-<text x="276" y="307" class="sv-body">模型 / MCP 适配、身份与追踪接入</text>
-<text x="592" y="307" class="sv-map">拟建设 · 公共包内模块</text>
-</g>
-<g>
-<rect x="20" y="324" width="900" height="244" rx="0" class="band"/>
-<text x="36" y="345" class="sv-id">L4</text>
-<text x="36" y="373" class="sv-layer">共享 AI 服务与资源</text>
-<text x="36" y="394" class="sv-sub">按身份与环境共享资源</text>
-<text x="276" y="355" class="sv-body">OpenAI 兼容的大模型接口</text>
-<text x="592" y="355" class="sv-map">已有 · vLLM → LiteLLM</text>
-<text x="276" y="379" class="sv-body">ML / DL / CV 专用推理</text>
-<text x="592" y="379" class="sv-map">拟建设 · FastAPI 模板，按模型选引擎</text>
-<text x="276" y="403" class="sv-body">按员工权限检索文档</text>
-<text x="592" y="403" class="sv-map">已有 · WeKnora　拟建设 · 权限适配</text>
-<text x="276" y="427" class="sv-body">同一会话的状态恢复</text>
-<text x="592" y="427" class="sv-map">已有 · PG　已选待接入 · AgentScope SQL</text>
-<text x="276" y="451" class="sv-body">跨会话长期记忆</text>
-<text x="592" y="451" class="sv-map">优先试点 · OpenViking　备选 · ReMe</text>
-<text x="276" y="475" class="sv-body">MCP、Skill、Prompt 与 Agent 发现</text>
-<text x="592" y="475" class="sv-map">已选待接入 · Nacos（联调基线 3.3.1）</text>
-<text x="276" y="499" class="sv-body">预览与任务沙箱</text>
-<text x="592" y="499" class="sv-map">已选待接入 · OpenSandbox / Docker</text>
-<text x="276" y="523" class="sv-body">Agent 观测</text>
-<text x="592" y="523" class="sv-map">已有 · Langfuse</text>
-<text x="276" y="547" class="sv-body">业务样例评测与版本对比</text>
-<text x="592" y="547" class="sv-map">拟建设 · 独立 Python 评测执行器</text>
-</g>
-<g>
-<rect x="20" y="568" width="900" height="116" rx="0" class="band"/>
-<text x="36" y="589" class="sv-id">L5</text>
-<text x="36" y="617" class="sv-layer">交付与运行</text>
-<text x="36" y="638" class="sv-sub">按应用与环境指定主机</text>
-<text x="276" y="595" class="sv-body">源码与变更历史</text>
-<text x="592" y="595" class="sv-map">已有 · GitLab</text>
-<text x="276" y="619" class="sv-body">验证提交、构建及发布</text>
-<text x="592" y="619" class="sv-map">已有 · Jenkins</text>
-<text x="276" y="643" class="sv-body">主机、容器与常驻服务</text>
-<text x="592" y="643" class="sv-map">已有 · Linux / Docker / Docker Compose</text>
-<text x="276" y="667" class="sv-body">镜像仓库</text>
-<text x="592" y="667" class="sv-map">待确认 · 产品与内网地址</text>
-</g>
-<rect x="944" y="56" width="316" height="628" rx="6" class="govern"/>
-<text x="968" y="92" class="sv-panel">横向管理面</text>
-<text x="968" y="120" class="sv-sub">拟建设 · 平台管理接口</text>
-<line x1="968" y1="144" x2="1236" y2="144" class="rule"/>
-<text x="968" y="182" class="sv-em">应用目录与分发</text>
-<text x="968" y="207" class="sv-sub">应用 ID、负责人、场景与渠道</text>
-<text x="968" y="254" class="sv-em">身份与资源绑定</text>
-<text x="968" y="279" class="sv-sub">发布权、调用权与环境授权范围</text>
-<text x="968" y="299" class="sv-sub">待确认 · 企业身份对接方式</text>
-<text x="968" y="326" class="sv-em">发布版本与部署位置</text>
-<text x="968" y="351" class="sv-sub">提交、镜像、Linux 主机和入口</text>
-<text x="968" y="398" class="sv-em">用量与执行记录</text>
-<text x="968" y="423" class="sv-sub">版本、实际调用、费用与运行 ID</text>
-<line x1="968" y1="438" x2="1236" y2="438" class="rule"/>
-<text x="968" y="476" class="sv-em">管理记录的来源</text>
-<text x="968" y="510" class="sv-body">GitLab　源码与提交</text>
-<text x="968" y="542" class="sv-body">Jenkins　构建与发布结果</text>
-<text x="968" y="574" class="sv-body">运行节点　实例与健康状态</text>
-<text x="968" y="606" class="sv-body">Langfuse　逐次请求的轨迹</text>
-<text x="968" y="638" class="sv-body">Nacos　已发布版本的协议与端点</text>
-<line x1="20" y1="712" x2="1260" y2="712" class="rule"/>
-<text x="32" y="746" class="sv-sub">已有 · 现场已部署　　已选待接入 · 选型已定，待联调　　拟建设 · 需要开发　　优先试点 · 先验证再推广　　备选 · 特定条件适用　　待确认 · 缺现场信息</text>
-</svg>
-</div><figcaption>业务团队拥有应用源码、规则和执行循环。平台团队维护模板与公共包、共享服务接口，以及应用和资源之间的授权关系。</figcaption></figure>
+<div class="section-head"><h2 id="a-h">AgentScope 在平台中的位置</h2><a href="agentos-design.md">阅读总体设计</a></div>
+<p class="hint">架构图可在框内横向滚动。图下有文字说明。</p>
+<figure>
+<div class="diagram" tabindex="0" role="region" aria-label="可横向滚动的企业 AgentOS 总架构图">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 648" role="img" aria-labelledby="layers-title layers-desc">
+<title id="layers-title">以 AgentScope 为核心的企业 AgentOS 架构</title>
+<desc id="layers-desc">DSH 从模板创建源码，独立页面和 API 调用应用内的 AgentScope 后端，企业公共包接入共享服务与观测，独立任务评测候选版本，管理面核验后由 Jenkins 部署到 Linux 主机。</desc>
+<defs>
+  <marker id="arrow-build" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#556274"/></marker>
+  <marker id="arrow-call" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#285f93"/></marker>
+  <marker id="arrow-side" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#365b7c"/></marker>
+</defs>
+<!-- Upper arrows connect the development and production entrypoints to distinct owners. -->
+<path class="build" d="M92 76 V120"/><path class="build" d="M324 244 H376"/>
+<path class="call" d="M492 76 V120"/><path class="check" d="M996 220 H952"/>
+<path class="call" d="M444 348 V408"/><path class="async" d="M596 348 V408"/>
+<path class="check" d="M804 408 V348"/><path class="check" d="M1104 528 V548"/>
+<!-- L1 -->
+<rect class="surface" x="20" y="12" width="304" height="64" rx="8"/>
+<text class="layer" x="36" y="36">L1</text><text class="title" x="76" y="38">DSH 开发入口</text>
+<text class="small" x="36" y="62">创建与修改源码 · 预览 · 评测 · 发起发布</text>
+<rect class="surface" x="376" y="12" width="576" height="64" rx="8"/>
+<text class="layer" x="396" y="36">L1</text><text class="title" x="436" y="38">应用独立页面 / 业务 API</text>
+<text class="small" x="396" y="62">员工与业务系统携带可信身份，访问同一已发布的业务后端</text>
+<text class="small" x="104" y="104">按模板创建</text><text class="small" x="504" y="104">提交业务请求</text>
+<!-- L3 and the L2 process boundary -->
+<rect class="kit" x="20" y="120" width="304" height="228" rx="8"/>
+<text class="layer" x="36" y="150">L3</text><text class="title" x="76" y="152">企业开发套件</text>
+<text class="strong" x="36" y="194">工程模板 → 独立源码</text>
+<text class="small" x="36" y="219">前后端、应用清单、测试与发布骨架</text>
+<line class="rule" x1="36" y1="242" x2="308" y2="242"/>
+<text class="strong" x="36" y="274">公共 Python 包 → 版本依赖</text>
+<text class="small" x="36" y="299">模型与工具适配、身份、绑定、追踪</text>
+<text class="small" x="36" y="325">多个应用复用，各自升级与回归</text>
+<rect class="runtime" x="376" y="120" width="576" height="228" rx="8"/>
+<text class="layer" x="396" y="150">L2</text><text class="title" x="436" y="152">业务 Agent 后端</text>
+<text class="small" x="932" y="150" text-anchor="end">每个应用独立部署</text>
+<text x="396" y="180">业务代码决定场景规则、专用工具与固定编排</text>
+<rect class="frame" x="396" y="200" width="536" height="128" rx="6"/>
+<text class="core" x="416" y="237">AgentScope Python</text>
+<text x="416" y="273">Agent 循环</text><text x="662" y="273">模型与工具调用</text>
+<text x="416" y="304">上下文与会话</text><text x="662" y="304">事件与中间件</text>
+<!-- Resource calls, telemetry and independent candidate evaluation use separate ports. -->
+<text class="layer" x="20" y="388">L4</text><text class="title" x="60" y="389">共享 AI 服务与资源</text>
+<text class="small" x="456" y="386">按绑定使用</text><text class="small" x="608" y="386">上报轨迹</text>
+<text class="small" x="816" y="386">调用候选版</text>
+<rect class="surface" x="20" y="408" width="516" height="120" rx="8"/>
+<text class="strong" x="36" y="434">应用可复用的能力</text>
+<text class="small" x="36" y="460">模型 · LiteLLM / vLLM、专用推理 API　　知识 · WeKnora</text>
+<text class="small" x="36" y="485">会话 · PostgreSQL　　长期记忆 · OpenViking 试点 / ReMe 可选</text>
+<text class="small" x="36" y="510">注册与发现 · Nacos　　工具 · MCP Server　　沙箱 · OpenSandbox</text>
+<rect class="surface" x="548" y="408" width="184" height="120" rx="8"/>
+<text class="strong" x="564" y="434">观测 · Langfuse</text>
+<text class="small" x="564" y="462">OpenTelemetry 接入</text>
+<text class="small" x="564" y="487">关联版本与运行 ID</text>
+<text class="small" x="564" y="512">记录实际调用</text>
+<rect class="surface" x="744" y="408" width="208" height="120" rx="8"/>
+<text class="strong" x="760" y="434">评测 · OpenJudge</text>
+<text class="small" x="760" y="462">DSH / CLI 发起独立任务</text>
+<text class="small" x="760" y="487">评分器与规则评分</text>
+<text class="small" x="760" y="512">结果回写 Langfuse 实验</text>
+<!-- Enterprise control plane -->
+<rect class="gov" x="996" y="12" width="264" height="516" rx="8"/>
+<text class="title" x="1016" y="48">企业管理面</text>
+<text class="small" x="1016" y="76">拟建设 · 跨越五层</text>
+<line class="rule" x1="1016" y1="96" x2="1240" y2="96"/>
+<text class="strong" x="1016" y="130">应用目录与身份</text>
+<text class="small" x="1016" y="157">分配应用 ID，登记负责人</text>
+<text class="strong" x="1016" y="211">环境绑定与授权</text>
+<text class="small" x="1016" y="238">确定应用可用的版本与资源</text>
+<text class="small" x="1016" y="261">源服务校验具体数据权限</text>
+<text class="strong" x="1016" y="317">核验候选版本</text>
+<text class="small" x="1016" y="344">检查发布权、评测通过与完整性</text>
+<text class="small" x="1016" y="367">匹配候选提交与资源版本</text>
+<text class="strong" x="1016" y="423">登记部署与分发</text>
+<text class="small" x="1016" y="450">记录主机、镜像与可用版本</text>
+<text class="small" x="1016" y="473">核对健康端点，分发页面与 API</text>
+<text class="small" x="1016" y="508">交付指令发给 Jenkins</text>
+<!-- Delivery infrastructure -->
+<rect class="kit" x="20" y="548" width="1240" height="56" rx="8"/>
+<text class="layer" x="36" y="581">L5</text><text class="title" x="76" y="584">交付与运行</text>
+<text x="248" y="582">GitLab 源码提交</text><text x="420" y="582">→</text>
+<text x="468" y="582">Jenkins 构建镜像、部署</text><text x="732" y="582">→</text>
+<text x="780" y="582">指定 Linux 主机 · Docker Compose 常驻业务应用</text>
+<path d="M20 632 H52" stroke="#556274" stroke-width="2"/><text class="small" x="64" y="637">实线　生成、装配或业务调用</text>
+<path d="M352 632 H384" stroke="#365b7c" stroke-width="2" stroke-dasharray="5 4"/><text class="small" x="396" y="637">虚线　平台授权、轨迹上报或独立评测</text>
+</svg></div>
+<figcaption>第二个应用可以从同一模板生成源码并锁定公共包版本，再申请自己的资源绑定。管理面把发布版本与镜像、运行主机、分发范围关联起来。</figcaption></figure>
+<div id="flows" class="flow" aria-labelledby="f-h">
+<h3 id="f-h">从创建到上线</h3>
+<ol class="steps">
+  <li><strong>DSH 创建工程</strong><span>分配应用 ID，生成 GitLab 源码，锁定公共包与资源版本。</span></li>
+  <li><strong>沙箱预览与独立评测</strong><span>测试身份预览。DSH 或 CLI 发起评测，保留对应候选版本的实验结果。</span></li>
+  <li><strong>管理面核验，Jenkins 交付</strong><span>核验发布权、环境绑定和评测结果后，构建镜像并部署至指定主机。</span></li>
+  <li><strong>健康检查与分发</strong><span>核对实际端点与发布标识，向获准调用方开放页面及 API。回退需验证旧实例与路由。</span></li>
+</ol></div>
+<p class="example"><strong><a href="#case">E101 请求</a></strong>　独立页面或 API → 报警助手 → 设备 MCP 查型号、按员工权限检索手册 → 返回附出处的建议。<br>实际调用另行上报 Langfuse，按运行 ID 回查。</p>
 </section>
 <section id="reuse" aria-labelledby="r-h">
-<div class="head"><h2 id="r-h">AgentOS 平台能力全景图</h2></div>
-<p class="hint">可横向滚动查看全图。</p>
-<figure><div class="diagram" role="region" tabindex="0" aria-label="可横向滚动的平台能力全景图">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="map-title map-desc">
-<title id="map-title">AgentOS 平台能力全景图</title>
-<desc id="map-desc">DSH 通过模板和公共包创建业务 Agent。应用按绑定使用八项共享能力，平台按运行记录观测单次任务，按业务评测集比较版本质量。</desc>
-<defs><marker id="map-tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1 L7 4 L0 7 Z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="1280" height="720" rx="0" fill="#f5f5f5" stroke="none"/>
-<text x="24" y="38" class="sv-panel">开发与接入</text>
-<path d="M316 100 H360" fill="none" stroke="#4f5d75" stroke-width="1.6" marker-end="url(#map-tip)"/>
-<path d="M856 100 H900" fill="none" stroke="#4f5d75" stroke-width="1.6" marker-end="url(#map-tip)"/>
-<g>
-<rect x="24" y="60" width="292" height="76" rx="6" fill="#fafbfb" stroke="#c0c7cc"/>
-<text x="40" y="90" class="sv-em">DSH 开发入口</text>
-<text x="40" y="115" class="sv-sub">按需求选择模板，创建源码工程</text>
-</g>
-<g>
-<rect x="360" y="60" width="496" height="76" rx="6" fill="#fafbfb" stroke="#c0c7cc"/>
-<text x="376" y="90" class="sv-em">AgentScope 模板与公共 Python 包</text>
-<text x="376" y="115" class="sv-sub">模板生成前后端骨架，公共包封装模型、MCP、身份与追踪接入</text>
-</g>
-<g>
-<rect x="900" y="60" width="356" height="76" rx="6" fill="#fafbfb" stroke="#c0c7cc"/>
-<text x="916" y="90" class="sv-em">业务 Agent</text>
-<text x="916" y="115" class="sv-sub">通过公共接口使用当前环境获准的能力</text>
-</g>
-<path d="M1080 136 V172" fill="none" stroke="#4f5d75" stroke-width="1.6" marker-end="url(#map-tip)"/>
-<rect x="24" y="176" width="1232" height="320" rx="8" fill="#fcf6f1" stroke="#c37856"/>
-<text x="44" y="214" class="sv-panel">共享 AI 能力</text>
-<text x="44" y="252" class="sv-col">模型推理</text>
-<path d="M44 264 h260" fill="none" stroke="#c6beb8"/>
-<text x="44" y="294" class="sv-em">大模型服务</text>
-<text x="44" y="317" class="sv-sub">通过已有 LiteLLM 网关调用 vLLM</text>
-<text x="44" y="360" class="sv-em">专用模型服务</text>
-<text x="44" y="383" class="sv-sub">拟建 FastAPI 模板承载 ML / DL / CV</text>
-<text x="44" y="406" class="sv-sub">按模型选 ONNX Runtime 或原框架</text>
-<text x="328" y="252" class="sv-col">知识与记忆</text>
-<path d="M328 264 h252" fill="none" stroke="#c6beb8"/>
-<text x="328" y="294" class="sv-em">知识库服务</text>
-<text x="328" y="317" class="sv-sub">已有 WeKnora · 接入员工文档权限</text>
-<text x="328" y="360" class="sv-em">会话与长期记忆</text>
-<text x="328" y="383" class="sv-sub">已有 PostgreSQL · 恢复原会话</text>
-<text x="328" y="406" class="sv-sub">优先试点 OpenViking · 跨会话记忆</text>
-<text x="328" y="429" class="sv-sub">备选 ReMe · 单应用本地记忆</text>
-<text x="604" y="252" class="sv-col">Nacos 注册与发现</text>
-<path d="M604 264 h324" fill="none" stroke="#c6beb8"/>
-<text x="604" y="294" class="sv-em">MCP 工具目录</text>
-<text x="604" y="317" class="sv-sub">发现获准的 MCP 端点并连接业务工具</text>
-<text x="604" y="360" class="sv-em">Skill 资源库</text>
-<text x="604" y="383" class="sv-sub">按版本装载任务方法与依赖资源</text>
-<text x="604" y="426" class="sv-em">Prompt 资源库</text>
-<text x="604" y="449" class="sv-sub">按指定版本取模板并填充变量</text>
-<text x="604" y="478" class="sv-sub">已选待接入 · 按发布版本发现 Agent 端点</text>
-<text x="952" y="252" class="sv-col">隔离执行</text>
-<path d="M952 264 h276" fill="none" stroke="#c6beb8"/>
-<text x="952" y="294" class="sv-em">沙箱服务</text>
-<text x="952" y="317" class="sv-sub">已选待接入 · OpenSandbox</text>
-<text x="952" y="340" class="sv-sub">按用户及项目预览，按任务执行脚本</text>
-<text x="24" y="546" class="sv-panel">观测与评测</text>
-<rect x="24" y="568" width="516" height="128" rx="6" fill="#e9edf1" stroke="#b7c1ca"/>
-<rect x="740" y="568" width="516" height="128" rx="6" fill="#e9edf1" stroke="#b7c1ca"/>
-<text x="44" y="600" class="sv-em">Agent 观测</text>
-<text x="44" y="634" class="sv-body">一次任务实际发生了什么？</text>
-<text x="44" y="668" class="sv-sub">已有 Langfuse · 按运行 ID 查看调用轨迹、耗时、错误与用量</text>
-<path d="M540 640 H740" fill="none" stroke="#4f5d75" stroke-width="1.6" marker-end="url(#map-tip)" stroke-dasharray="5 4"/>
-<rect x="554" y="609" width="172" height="22" rx="0" fill="#f5f5f5" stroke="none"/>
-<text x="576" y="626" class="sv-sub">可选取失败样例</text>
-<text x="760" y="600" class="sv-em">Agent 评测</text>
-<text x="760" y="634" class="sv-body">同一批业务样例上，哪个版本表现更好？</text>
-<text x="760" y="668" class="sv-sub">拟建独立 Python 执行器 · Langfuse 记录实验与分数</text>
-</svg>
-</div><figcaption>创建时选用模板和公共包 → 发布时声明资源版本并绑定权限 → 运行时调用服务、加载资源、记录轨迹。</figcaption></figure>
-<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:650;padding:10px 0">查阅平台能力、维护方与选型状态</summary>
-<p class="scope" style="margin-bottom:12px">表中“已有”标记公司已部署的设施。选定组件的接入方式、试点验收和现场待确认事项见<a href="./agentos-decisions.md">当前决策清单</a>。</p>
-<table aria-label="平台能力的复用载体、维护方和业务用法">
-<colgroup><col style="width:15%"><col style="width:32%"><col style="width:21%"><col style="width:32%"></colgroup>
-<thead><tr><th scope="col">能力域</th><th scope="col">平台沉淀什么</th><th scope="col">谁维护</th><th scope="col">业务 Agent 怎样使用</th></tr></thead>
-<tbody>
-<tr><th scope="row">应用创建与开发</th><td data-label="平台沉淀什么">已有 DSH。拟建开发插件与 AgentScope 工程模板，生成独立前后端、清单、样例和发布入口。公共 Python 包接好模型、MCP、身份和追踪。</td><td data-label="谁维护">平台团队维护插件、模板与公共包。应用负责人维护生成的源码。</td><td data-label="业务 Agent 怎样使用">选择知识问答或工具型模板，补写提示词、专用工具与规则。研发可在原仓库修改 Agent 循环。</td></tr>
-<tr><th scope="row">模型与推理</th><td data-label="平台沉淀什么">已有 vLLM 与 LiteLLM。专用推理拟建 FastAPI 服务模板，可转换且精度达标的模型使用 ONNX Runtime，其余沿用原框架。</td><td data-label="谁维护">平台团队维护目录和网关接入，模型提供方维护推理服务。</td><td data-label="业务 Agent 怎样使用">声明模型与输入输出要求，通过获准的端点组合调用通用和专用模型。</td></tr>
-<tr><th scope="row">知识与记忆</th><td data-label="平台沉淀什么">已有 WeKnora 提供文档检索，拟建设员工权限适配。AgentScope SQL 存储接已有 PostgreSQL 恢复会话。跨会话记忆优先试点 OpenViking，单应用可备选 ReMe。</td><td data-label="谁维护">知识源负责人维护资料与访问范围，服务团队维护检索和记忆隔离。</td><td data-label="业务 Agent 怎样使用">按调用者权限检索资料，按应用范围保存会话。业务代码决定何时写入和取回记忆。</td></tr>
-<tr><th scope="row">MCP 工具、Skill 与 Prompt</th><td data-label="平台沉淀什么">已选 Nacos，3.3.1 为联调基线。按版本提供 MCP 定义、Skill 包、Prompt 模板和已发布 Agent 的调用端点。</td><td data-label="谁维护">平台管理面维护授权、资源绑定、发布与分发。业务系统校验工具的数据权限，资源作者维护 Skill、Prompt。</td><td data-label="业务 Agent 怎样使用">调用获准的 MCP 工具，加载指定版本的 Skill，向 Prompt 填入运行时变量。应用团队选择升级时机。</td></tr>
-<tr><th scope="row">沙箱与隔离执行</th><td data-label="平台沉淀什么">已选 OpenSandbox 的 Docker 后端。开发预览按用户和项目隔离，线上脚本按任务隔离，平台对接环境申请、限额与回收。</td><td data-label="谁维护">平台运行团队维护执行环境、权限策略和回收机制。</td><td data-label="业务 Agent 怎样使用">DSH 用测试身份预览源码。运行中的应用按需申请任务沙箱，在受限环境执行脚本并取回产物。</td></tr>
-<tr><th scope="row">Agent 观测</th><td data-label="平台沉淀什么">公共包拟接入 OpenTelemetry，关联应用 ID、版本与运行 ID，已有 Langfuse 汇总模型、检索和工具轨迹。</td><td data-label="谁维护">平台团队维护追踪接入，应用团队分析轨迹。</td><td data-label="业务 Agent 怎样使用">在运行记录中定位实际调用的模型、工具和检索步骤。</td></tr>
-<tr><th scope="row">Agent 评测</th><td data-label="平台沉淀什么">拟建独立 Python 执行器，接受 DSH 或命令行触发。Langfuse 记录样例、实验与分数，Jenkins 发布时核验候选版本的结果。</td><td data-label="谁维护">业务团队定义样例与成功标准，平台团队维护回归执行与结果关联。</td><td data-label="业务 Agent 怎样使用">按相同样例比较版本。可将失败请求整理为评测样例，随应用回归。</td></tr>
-<tr><th scope="row">发布、运行与分发</th><td data-label="平台沉淀什么">GitLab 和 Jenkins 串起提交、验证与构建，Linux 上的 Docker Compose 承载应用。发布记录关联镜像、主机、健康状态和入口。</td><td data-label="谁维护">平台与运维团队维护交付链和运行环境，应用负责人维护发布内容及开放范围。</td><td data-label="业务 Agent 怎样使用">员工使用该 Agent 的独立页面，业务系统调用它的 API。两种入口使用同一发布版本。每个应用可独立发布、回退。</td></tr>
-<tr><th scope="row">身份、授权与资源治理</th><td data-label="平台沉淀什么">管理面维护应用身份、负责人、资源引用、环境绑定和分发范围，并关联声明的依赖与实际用量。</td><td data-label="谁维护">平台负责发布权与资源绑定，应用核验调用权，数据提供方校验对象权限。企业身份对接方式待确认。</td><td data-label="业务 Agent 怎样使用">分别检查谁能发布、谁能调用、能读哪些设备。源系统按调用者身份执行数据访问控制。</td></tr>
-</tbody>
-</table>
-</details>
-<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:650;padding:10px 0">查阅四种复用形式与升级方式</summary>
-<table aria-label="从共性需求选择交付形式">
-<colgroup><col style="width:25%"><col style="width:16%"><col style="width:25%"><col style="width:34%"></colgroup>
-<thead><tr><th scope="col">遇到的共性需求</th><th scope="col">沉淀形式</th><th scope="col">典型内容</th><th scope="col">如何维护和升级</th></tr></thead>
-<tbody>
-<tr><th scope="row">每个新项目都要有相同的起点</th><td data-label="沉淀形式">工程模板</td><td data-label="典型内容">工具型助手的前后端、清单、测试和发布骨架。</td><td data-label="如何维护和升级">平台维护模板。DSH 创建源码后由业务团队接手，已生成的项目按需迁入模板改动。</td></tr>
-<tr><th scope="row">多个项目反复编写相同的接入代码</th><td data-label="沉淀形式">公共开发包</td><td data-label="典型内容">MCP 工具装配、身份传递和 Langfuse 追踪。</td><td data-label="如何维护和升级">平台按版本发布 Python 包。应用锁定依赖，各自升级并跑回归。</td></tr>
-<tr><th scope="row">多个应用需要共享算力、数据或隔离环境</th><td data-label="沉淀形式">独立在线服务</td><td data-label="典型内容">模型网关、知识检索、记忆存储和沙箱。</td><td data-label="如何维护和升级">服务方维护接口、容量和隔离。每个应用通过环境绑定取得端点、身份与额度。</td></tr>
-<tr><th scope="row">多个场景使用同一种业务方法，升级节奏各异</th><td data-label="沉淀形式">版本化业务资源</td><td data-label="典型内容">任务 Skill、带变量的 Prompt 或公共评测样例。</td><td data-label="如何维护和升级">业务负责人发布版本。使用方可先在一个助手里验证，再决定其他助手是否跟进。</td></tr>
-</tbody>
-</table>
-</details>
+<div class="section-head"><h2 id="r-h">共享 AI 服务</h2><a href="agentos-shared-ai-services.md">阅读服务设计</a></div>
+<p class="intro">应用清单声明需要什么 → 环境绑定确定获准使用什么 → 运行记录说明这一次实际用了什么。各应用独立授权、锁定依赖，可以在不同时间升级。</p>
+<div class="cards">
+<article class="card">
+  <h3>大模型与专用推理</h3>
+  <dl><dt>应用接入</dt><dd>聊天模型经 LiteLLM 的 OpenAI 兼容接口调用 vLLM。ML / DL / CV 模型作为有类型的工具调用任务 API。</dd>
+      <dt>平台交付</dt><dd>模型团队维护推理与预处理。平台提供 FastAPI 服务模板，按真实样本的精度对比选 ONNX Runtime 或原框架。</dd></dl>
+</article>
+<article class="card">
+  <h3>企业知识检索</h3>
+  <dl><dt>应用接入</dt><dd>将 WeKnora 检索包装为工具，按应用与员工权限的交集取片段及出处，由业务 Agent 组织回答。</dd>
+      <dt>平台交付</dt><dd>沿用知识库实际配置的索引（已有 Milvus、ES）。平台补齐身份映射并验证撤权。访问原文时再次授权。</dd></dl>
+</article>
+<article class="card">
+  <h3>会话与长期记忆</h3>
+  <dl><dt>应用接入</dt><dd>AgentScope SQL 存储接 PostgreSQL 恢复原会话。跨会话共享记忆试点 OpenViking。私有工作区可选原生 ReMe。</dd>
+      <dt>平台交付</dt><dd>应用校验会话的用户和应用归属，按应用绑定记忆后端。同一对话默认只由一个后端自动写入和召回。</dd></dl>
+</article>
+<article class="card">
+  <h3>MCP、Skill、Prompt 与 Agent</h3>
+  <dl><dt>应用接入</dt><dd>在 Nacos 3.3.1 中用 ARD 搜索，按固定版本装配 MCP 客户端、加载 Skill、渲染 Prompt。用 RAD 解析 Agent 端点。</dd>
+      <dt>平台交付</dt><dd>公共包适配资源读取，管理面授权并核对发布版本。MCP Server 执行工具，源系统校验操作和数据范围。</dd></dl>
+</article>
+<article class="card">
+  <h3>开发预览与任务沙箱</h3>
+  <dl><dt>应用接入</dt><dd>DSH 按用户和项目申请预览环境。业务 Agent 确需执行脚本时按任务申请沙箱，取回结果后释放。</dd>
+      <dt>平台交付</dt><dd>OpenSandbox 采用 Docker 后端。平台负责入口鉴权、网络和资源限额、文件交付与回收。正式应用常驻 Compose。</dd></dl>
+</article>
+<article class="card">
+  <h3>Agent 观测</h3>
+  <dl><dt>应用接入</dt><dd>通过公共包和 OpenTelemetry 上报模型、知识与工具调用，关联应用 ID、版本、运行 ID 和 trace ID。</dd>
+      <dt>平台交付</dt><dd>复用已有 Langfuse，补齐跨服务上下文。研发从实际请求定位失败的工具、检索或生成步骤。</dd></dl>
+</article>
+<article class="card">
+  <h3>Agent 评测</h3>
+  <dl><dt>应用接入</dt><dd>DSH 或 CLI 用固定样例调用候选应用，将回答和工具轨迹适配给 OpenJudge。权限、字段与引用用规则评分。</dd>
+      <dt>平台交付</dt><dd>Langfuse 保存数据集、实验，按原 trace ID 回写分数。漏评记为未完成。管理面核验完整性、通过状态及版本匹配。</dd></dl>
+</article>
+</div>
 </section>
-<section id="flows" aria-labelledby="f-h">
-<div class="head"><h2 id="f-h">构建与调用</h2><p>从班组提出报警助手需求，到一次 E101 请求返回有出处的建议。</p></div>
-<h3 id="handoff-heading">从 DSH 创建到班组发布</h3>
-<p class="hint">泳道从左向右阅读，可横向滚动查看发布结果。</p>
-<figure aria-labelledby="handoff-heading"><div class="diagram" tabindex="0" role="region" aria-label="可横向滚动的构建与发布泳道图">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="handoff-title handoff-desc">
-<title id="handoff-title">设备报警助手从 DSH 创建到发布的泳道图</title>
-<desc id="handoff-desc">四条泳道展示员工创建项目、管理面分配身份和资源、GitLab 与 Jenkins 验证交付、Linux 主机运行并回报检查结果的过程。</desc>
-<defs><marker id="handoff-tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1 L7 4 L0 7 Z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="1280" height="640" rx="0" fill="#f5f5f5" stroke="none"/>
-<rect x="16" y="64" width="1248" height="126" rx="0" fill="#fafafa" stroke="none"/>
-<text x="28" y="104" class="sv-map" text-anchor="start">员工与 DSH</text>
-<text x="28" y="127" class="sv-sub" text-anchor="start">表达需求、试用、发布</text>
-<line x1="16" y1="64" x2="1264" y2="64" stroke="#c5c9ce"/>
-<rect x="16" y="190" width="1248" height="136" rx="0" fill="#edf0f2" stroke="none"/>
-<text x="28" y="230" class="sv-map" text-anchor="start">AgentOS 管理面</text>
-<text x="28" y="253" class="sv-sub" text-anchor="start">授权、绑定、登记</text>
-<line x1="16" y1="190" x2="1264" y2="190" stroke="#c5c9ce"/>
-<rect x="16" y="326" width="1248" height="170" rx="0" fill="#fafafa" stroke="none"/>
-<text x="28" y="366" class="sv-map" text-anchor="start">源码与验证</text>
-<text x="28" y="389" class="sv-sub" text-anchor="start">GitLab / Jenkins</text>
-<line x1="16" y1="326" x2="1264" y2="326" stroke="#c5c9ce"/>
-<rect x="16" y="496" width="1248" height="96" rx="0" fill="#edf0f2" stroke="none"/>
-<text x="28" y="536" class="sv-map" text-anchor="start">Linux 运行环境</text>
-<text x="28" y="559" class="sv-sub" text-anchor="start">指定主机与 Compose</text>
-<line x1="16" y1="496" x2="1264" y2="496" stroke="#c5c9ce"/>
-<line x1="16" y1="592" x2="1264" y2="592" stroke="#c5c9ce"/>
-<line x1="170" y1="64" x2="170" y2="592" stroke="#c5c9ce"/>
-<text x="184" y="40" class="sv-map" text-anchor="start">创建应用</text>
-<text x="384" y="40" class="sv-map" text-anchor="start">生成与复用</text>
-<text x="608" y="40" class="sv-map" text-anchor="start">预览与评测</text>
-<text x="844" y="40" class="sv-map" text-anchor="start">发布部署</text>
-<text x="1060" y="40" class="sv-map" text-anchor="start">开放入口</text>
-<path d="M268 162 V218" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M356 258 H360 Q368 258 368 250 V138 Q368 130 376 130 H384" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M484 162 V362" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M584 404 H588 Q596 404 596 396 V266 Q596 258 604 258 H608" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M708 300 V362" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M808 404 H816 Q824 404 824 396 V138 Q824 130 832 130 H844" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M936 162 V218" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M936 300 V362" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M936 444 V504" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M1028 548 H1148 Q1156 548 1156 540 V302" fill="none" stroke="#4f5d75" stroke-width="1.65" marker-end="url(#handoff-tip)"/>
-<path d="M704 444 V470 Q704 478 696 478 H492 Q484 478 484 470 V446" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#handoff-tip)"/>
-<rect x="490" y="449" width="208" height="20" rx="0" fill="#fafafa" stroke="none"/><text x="594" y="464" class="sv-label" text-anchor="middle">未通过 · 回原工程修改</text>
-<g>
-<rect x="184" y="92" width="172" height="70" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="196" y="116" class="sv-map" text-anchor="start">提出班组需求</text>
-<text x="196" y="139" class="sv-sub" text-anchor="start">提供 E101 报警样例</text>
-</g>
-<g>
-<rect x="184" y="220" width="172" height="80" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="196" y="244" class="sv-map" text-anchor="start">创建应用身份</text>
-<text x="196" y="267" class="sv-sub" text-anchor="start">分配稳定应用 ID</text>
-<text x="196" y="287" class="sv-sub" text-anchor="start">登记创建者与负责人</text>
-</g>
-<g>
-<rect x="384" y="92" width="200" height="70" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="396" y="116" class="sv-map" text-anchor="start">从模板生成工程</text>
-<text x="396" y="139" class="sv-sub" text-anchor="start">选择 AgentScope 助手模板</text>
-</g>
-<g>
-<rect x="384" y="364" width="200" height="80" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="396" y="388" class="sv-map" text-anchor="start">提交 GitLab 源码</text>
-<text x="396" y="411" class="sv-sub" text-anchor="start">锁定公共包与 Skill 版本</text>
-<text x="396" y="431" class="sv-sub" text-anchor="start">声明模型、MCP、知识库</text>
-</g>
-<g>
-<rect x="608" y="220" width="200" height="80" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="620" y="244" class="sv-map" text-anchor="start">绑定预览资源</text>
-<text x="620" y="267" class="sv-sub" text-anchor="start">按用户与项目分配沙箱</text>
-<text x="620" y="287" class="sv-sub" text-anchor="start">注入测试身份</text>
-</g>
-<g>
-<rect x="608" y="364" width="200" height="80" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="620" y="388" class="sv-map" text-anchor="start">Python 执行器跑样例</text>
-<text x="620" y="411" class="sv-sub" text-anchor="start">检查命中、缺失与越权</text>
-<text x="620" y="431" class="sv-sub" text-anchor="start">输出预览地址与评测结果</text>
-</g>
-<g>
-<rect x="844" y="92" width="184" height="70" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="856" y="116" class="sv-map" text-anchor="start">试用后发起发布</text>
-<text x="856" y="139" class="sv-sub" text-anchor="start">选择已验证的源码提交</text>
-</g>
-<g>
-<rect x="844" y="220" width="184" height="80" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="856" y="244" class="sv-map" text-anchor="start">核验发布请求</text>
-<text x="856" y="267" class="sv-sub" text-anchor="start">检查发布者权限</text>
-<text x="856" y="287" class="sv-sub" text-anchor="start">确定生产资源绑定</text>
-</g>
-<g>
-<rect x="844" y="364" width="184" height="80" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="856" y="388" class="sv-map" text-anchor="start">Jenkins 构建镜像</text>
-<text x="856" y="411" class="sv-sub" text-anchor="start">核对候选提交与评测结果</text>
-<text x="856" y="431" class="sv-sub" text-anchor="start">将镜像发布到目标主机</text>
-</g>
-<g>
-<rect x="844" y="506" width="184" height="78" rx="6" fill="#fff" stroke="#929daa"/>
-<text x="856" y="530" class="sv-map" text-anchor="start">Compose 启动服务</text>
-<text x="856" y="553" class="sv-sub" text-anchor="start">执行健康与业务检查</text>
-<text x="856" y="573" class="sv-sub" text-anchor="start">回报版本、主机与入口</text>
-</g>
-<g>
-<rect x="1060" y="220" width="196" height="80" rx="6" fill="#fcf0e8" stroke="#bb653f"/>
-<text x="1072" y="244" class="sv-map" text-anchor="start">登记发布记录</text>
-<text x="1072" y="267" class="sv-sub" text-anchor="start">检查通过后更新目录</text>
-<text x="1072" y="287" class="sv-sub" text-anchor="start">向目标班组开放入口</text>
-</g>
-<text x="28" y="622" class="sv-sub" text-anchor="start">实线  阶段交接</text>
-<text x="216" y="622" class="sv-sub" text-anchor="start">虚线  退回修改后重新验证</text>
-<text x="628" y="622" class="sv-sub" text-anchor="start">候选版本部署检查失败时，目录继续指向上一个可用版本。</text>
-</svg>
-</div><figcaption>模板提供工程骨架，公共包提供身份、模型和追踪接入。报警助手在源码清单中引用设备 MCP、手册知识库与“规程引用”Skill；生产可用范围由环境绑定确定。</figcaption></figure>
-<aside aria-labelledby="release-name" style="margin:24px 0 32px;padding:16px 20px 20px;border-left:4px solid var(--accent);background:#f9ede6">
-<h3 id="release-name" style="margin:0 0 4px">发布记录 <small style="font-size:14px;font-weight:500;color:var(--muted)">设备报警助手 · 字段示例</small></h3>
-<p style="margin:0 0 14px;color:var(--muted)">发布检查通过后，管理面核对 Nacos 端点与实际运行版本，再向获准班组开放入口。发布记录关联该 Agent 的独立页面与 API 地址。</p>
-<dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px 16px;border-top:1px solid #d8c7be;padding-top:12px">
-<div><dt style="font-size:14px;color:var(--muted)">应用 ID</dt><dd style="font-weight:600;overflow-wrap:anywhere">equipment-alarm</dd></div>
-<div><dt style="font-size:14px;color:var(--muted)">发布版本</dt><dd style="font-weight:600;overflow-wrap:anywhere">v1.2</dd></div>
-<div><dt style="font-size:14px;color:var(--muted)">GitLab 源码</dt><dd style="font-weight:600;overflow-wrap:anywhere">发布绑定的提交</dd></div>
-<div><dt style="font-size:14px;color:var(--muted)">主机 / Compose 项目</dt><dd style="font-weight:600;overflow-wrap:anywhere">linux-app-02 / alarm-prod</dd></div>
-<div><dt style="font-size:14px;color:var(--muted)">员工独立页面</dt><dd style="font-weight:600;overflow-wrap:anywhere">/apps/equipment-alarm</dd></div>
-<div><dt style="font-size:14px;color:var(--muted)">业务系统 API</dt><dd style="font-weight:600;overflow-wrap:anywhere">/api/equipment-alarm</dd></div>
-<div><dt style="font-size:14px;color:var(--muted)">生产授权资源</dt><dd style="font-weight:600;overflow-wrap:anywhere">模型、设备 MCP、手册库、引用 Skill</dd></div>
-</dl></aside>
-<h3 id="alarm-heading">设备报警助手如何处理一次 E101 请求</h3>
-<p style="color:var(--muted);margin-bottom:12px">员工在报警助手的独立页面输入设备编号和 E101，或由设备系统调用报警助手的 API。两种请求进入同一后端，结果返回各自的调用方。</p>
-<p class="hint">时间从上向下推进，可横向滚动查看各参与方。</p>
-<figure aria-labelledby="alarm-heading"><div class="diagram" tabindex="0" role="region" aria-label="可横向滚动的 E101 请求时序图">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1032" role="img" aria-labelledby="alarm-title alarm-desc">
-<title id="alarm-title">E101 设备报警请求的调用时序</title>
-<desc id="alarm-desc">员工通过报警助手的独立页面、业务系统通过其 API 提交 E101 和设备编号。后端核验权限，查询型号、检索规程并按原调用方式返回建议。</desc>
-<defs><marker id="alarm-call" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1 L7 4 L0 7 Z" fill="#2e5aa8"/></marker><marker id="alarm-return" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1 L7 4 L0 7 Z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="1280" height="1032" rx="0" fill="#f5f5f5" stroke="none"/>
-<rect x="32" y="396" width="1216" height="540" rx="4" fill="#fafafa" stroke="#b6bdc5"/>
-<line x1="32" y1="478" x2="1248" y2="478" stroke="#a6b0ba" stroke-dasharray="6 5"/>
-<rect x="460" y="612" width="764" height="144" rx="4" fill="#f0f3f5" stroke="#bdc5cd"/>
-<line x1="96" y1="80" x2="96" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<line x1="278" y1="80" x2="278" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<line x1="488" y1="80" x2="488" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<line x1="684" y1="80" x2="684" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<line x1="872" y1="80" x2="872" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<line x1="1036" y1="80" x2="1036" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<line x1="1192" y1="80" x2="1192" y2="936" stroke="#b7c0c9" stroke-dasharray="3 6"/>
-<rect x="275" y="147" width="6" height="779" rx="0" fill="#c7d1db" stroke="none"/>
-<rect x="485" y="212" width="6" height="706" rx="0" fill="#c7d1db" stroke="none"/>
-<rect x="681" y="319" width="6" height="46" rx="0" fill="#c7d1db" stroke="none"/>
-<rect x="869" y="541" width="6" height="46" rx="0" fill="#c7d1db" stroke="none"/>
-<rect x="1189" y="681" width="6" height="46" rx="0" fill="#c7d1db" stroke="none"/>
-<rect x="1033" y="803" width="6" height="45" rx="0" fill="#c7d1db" stroke="none"/>
-<g>
-<rect x="16" y="12" width="160" height="66" rx="6" fill="#fff" stroke="#99a5b1"/>
-<text x="96" y="39" class="sv-map" text-anchor="middle">员工 / 业务系统</text>
-<text x="96" y="62" class="sv-sub" text-anchor="middle">业务调用方</text>
-</g>
-<g>
-<rect x="196" y="12" width="164" height="66" rx="6" fill="#fff" stroke="#99a5b1"/>
-<text x="278" y="39" class="sv-map" text-anchor="middle">独立页面 / API</text>
-<text x="278" y="62" class="sv-sub" text-anchor="middle">报警助手的业务入口</text>
-</g>
-<g>
-<rect x="394" y="12" width="188" height="66" rx="6" fill="#fcf0e8" stroke="#bb653f"/>
-<text x="488" y="39" class="sv-map" text-anchor="middle">设备报警助手</text>
-<text x="488" y="62" class="sv-sub" text-anchor="middle">AgentScope 后端</text>
-</g>
-<g>
-<rect x="602" y="12" width="164" height="66" rx="6" fill="#fff" stroke="#99a5b1"/>
-<text x="684" y="39" class="sv-map" text-anchor="middle">设备 MCP</text>
-<text x="684" y="62" class="sv-sub" text-anchor="middle">设备型号与权限</text>
-</g>
-<g>
-<rect x="794" y="12" width="156" height="66" rx="6" fill="#fff" stroke="#99a5b1"/>
-<text x="872" y="39" class="sv-map" text-anchor="middle">手册知识库</text>
-<text x="872" y="62" class="sv-sub" text-anchor="middle">规程与文档权限</text>
-</g>
-<g>
-<rect x="966" y="12" width="140" height="66" rx="6" fill="#fff" stroke="#99a5b1"/>
-<text x="1036" y="39" class="sv-map" text-anchor="middle">LiteLLM</text>
-<text x="1036" y="62" class="sv-sub" text-anchor="middle">模型网关</text>
-</g>
-<g>
-<rect x="1127" y="12" width="130" height="66" rx="6" fill="#fff" stroke="#99a5b1"/>
-<text x="1192" y="39" class="sv-map" text-anchor="middle">任务沙箱</text>
-<text x="1192" y="62" class="sv-sub" text-anchor="middle">按需执行</text>
-</g>
-<path d="M100 148 H274" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<rect x="112" y="119" width="150" height="20" rx="0" fill="#f5f5f5" stroke="none"/><text x="187" y="134" class="sv-label" text-anchor="middle">提交设备编号和 E101</text>
-<path d="M282 212 H484" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<rect x="298" y="183" width="170" height="20" rx="0" fill="#f5f5f5" stroke="none"/><text x="383" y="198" class="sv-label" text-anchor="middle">传递任务与可信调用身份</text>
-<path d="M492 242 H520 Q528 242 528 250 V262 Q528 270 520 270 H492" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<text x="540" y="262" class="sv-body" text-anchor="start">校验应用调用权，建立运行 ID</text>
-<path d="M492 320 H680" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<rect x="526" y="291" width="120" height="20" rx="0" fill="#f5f5f5" stroke="none"/><text x="586" y="306" class="sv-label" text-anchor="middle">查询设备型号</text>
-<path d="M680 365 H492" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<rect x="486" y="336" width="200" height="20" rx="0" fill="#f5f5f5" stroke="none"/><text x="586" y="351" class="sv-label" text-anchor="middle">校验设备权限，返回查询结果</text>
-<rect x="36" y="400" width="278" height="28" rx="0" fill="#fafafa" stroke="none"/>
-<text x="48" y="420" class="sv-col" text-anchor="start">分支 A　型号仍不明确</text>
-<path d="M484 445 H282" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<text x="383" y="432" class="sv-label" text-anchor="middle">请求补充铭牌型号</text>
-<path d="M274 465 H100" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<text x="187" y="452" class="sv-label" text-anchor="middle">返回待补充项</text>
-<rect x="36" y="482" width="280" height="36" rx="0" fill="#fafafa" stroke="none"/>
-<text x="48" y="507" class="sv-col" text-anchor="start">分支 B　型号已确认</text>
-<path d="M492 542 H868" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<rect x="563" y="513" width="234" height="20" rx="0" fill="#fafafa" stroke="none"/><text x="680" y="528" class="sv-label" text-anchor="middle">按型号与报警码检索维修手册</text>
-<path d="M868 586 H492" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<rect x="537" y="557" width="286" height="20" rx="0" fill="#fafafa" stroke="none"/><text x="680" y="572" class="sv-label" text-anchor="middle">在员工可读范围内返回版本、条款及原文</text>
-<rect x="464" y="616" width="476" height="36" rx="0" fill="#f0f3f5" stroke="none"/>
-<text x="476" y="641" class="sv-col" text-anchor="start">可选　员工上传日志，且需要运行分析脚本</text>
-<path d="M492 682 H1188" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<rect x="707" y="653" width="266" height="20" rx="0" fill="#f0f3f5" stroke="none"/><text x="840" y="668" class="sv-label" text-anchor="middle">申请隔离环境，提交本次日志和脚本</text>
-<path d="M1188 726 H492" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<rect x="724" y="697" width="232" height="20" rx="0" fill="#f0f3f5" stroke="none"/><text x="840" y="712" class="sv-label" text-anchor="middle">交回分析产物，回收任务沙箱</text>
-<path d="M492 804 H1032" fill="none" stroke="#2e5aa8" stroke-width="1.65" marker-end="url(#alarm-call)"/>
-<rect x="585" y="775" width="354" height="20" rx="0" fill="#fafafa" stroke="none"/><text x="762" y="790" class="sv-label" text-anchor="middle">按“规程引用”Skill 提交适用条款及已取得的证据</text>
-<path d="M1032 848 H492" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<rect x="685" y="819" width="154" height="20" rx="0" fill="#fafafa" stroke="none"/><text x="762" y="834" class="sv-label" text-anchor="middle">返回建议与出处</text>
-<path d="M484 904 H282" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<text x="383" y="891" class="sv-label" text-anchor="middle">建议、条款及运行 ID</text>
-<path d="M274 926 H100" fill="none" stroke="#4f5d75" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#alarm-return)"/>
-<text x="187" y="913" class="sv-label" text-anchor="middle">页面展示或 API 响应</text>
-<rect x="24" y="956" width="1232" height="60" rx="4" fill="#e8edf1" stroke="#bfc8d0"/>
-<text x="40" y="992" class="sv-map" text-anchor="start">Langfuse 追踪</text>
-<text x="210" y="992" class="sv-body" text-anchor="start">同一运行 ID 关联应用版本及实际发生的模型、工具、检索与沙箱调用；追问同样关联本次任务。</text>
-</svg>
-</div><figcaption>实线表示请求，虚线箭头表示返回。主线展示员工有权读取设备且查到适用条款的请求；设备无权访问时停止该查询，缺少可引用的手册条款时返回资料缺口。Langfuse 按运行 ID 汇总实际步骤。</figcaption></figure>
+<section id="decisions" aria-labelledby="d-h">
+<div class="section-head"><h2 id="d-h">选型决策与验证条件</h2><a href="agentos-decisions.md">阅读决策与调研依据</a></div>
+<p class="intro">已有设施可作为联调起点。已选组件仍须验证企业接入，试点能力按隔离与效果决定是否推广。企业身份对接方式、镜像仓库地址及主机拉取权限待确认。</p>
+<table aria-labelledby="d-h">
+<thead><tr><th scope="col">能力与选型</th><th scope="col">当前状态</th><th scope="col">选择理由</th><th scope="col">验证条件</th></tr></thead>
+<tbody>
+<tr><th scope="row">开发入口与应用<small>DSH / AgentScope Python</small></th>
+  <td data-label="状态">已有 DSH。AgentScope 2.0.12 已选待接入。开发插件、模板与公共包拟建设。</td><td data-label="理由">团队能从模板起步，也能接手源码修改循环。</td><td data-label="验证">从模板生成工程，用两个入口访问同一后端并验证调用权。</td></tr>
+<tr><th scope="row">大模型<small>vLLM / LiteLLM</small></th>
+  <td data-label="状态">已有 vLLM、LiteLLM。</td><td data-label="理由">复用现网模型路由与应用凭据。</td><td data-label="验证">验证流式响应、工具调用和按应用计量。</td></tr>
+<tr><th scope="row">专用推理<small>FastAPI / ONNX Runtime 或原框架</small></th>
+  <td data-label="状态">拟建设专用推理服务。</td><td data-label="理由">图像、特征及结构化预测结果可按任务单独定义和版本化。</td><td data-label="验证">用真实样本对照训练端结果，验证延迟、受控路由及回退。</td></tr>
+<tr><th scope="row">知识检索<small>WeKnora</small></th>
+  <td data-label="状态">已有 WeKnora、Milvus、ES。权限适配拟建设。</td><td data-label="理由">应用可复用手册及出处，由权限适配限制检索范围。</td><td data-label="验证">验证不同员工可见范围、撤权生效与引用原文授权。</td></tr>
+<tr><th scope="row">会话恢复<small>PostgreSQL</small></th>
+  <td data-label="状态">已有 PostgreSQL、pgvector。SQL 存储已选待接入。</td><td data-label="理由">关系存储可恢复原会话并复用现有设施。</td><td data-label="验证">验证重启恢复、同用户跨应用访问被拒，并核实数据库及扩展版本。</td></tr>
+<tr><th scope="row">长期记忆<small>OpenViking / ReMe</small></th>
+  <td data-label="状态">OpenViking 优先试点。ReMe 备选。</td><td data-label="理由">共享服务和应用内工作区有不同的隔离与运维需求。</td><td data-label="验证">按应用绑定单一自动记忆后端，验证跨用户隔离、更正、遗忘及旧值误召回。</td></tr>
+<tr><th scope="row">资源注册与发现<small>Nacos 3.3.1</small></th>
+  <td data-label="状态">已选待接入。</td><td data-label="理由">一个目录可提供跨类型发现、版本化资源和 Agent 端点。</td><td data-label="验证">实测 Python 适配、ARD 搜索、固定版本读取和 RAD 端点与真实部署一致。</td></tr>
+<tr><th scope="row">沙箱<small>OpenSandbox</small></th>
+  <td data-label="状态">已选待接入。入口鉴权与配额拟建设。</td><td data-label="理由">两类任务有不同的身份、文件范围与生命周期。</td><td data-label="验证">验证跨项目隔离、资源限制、产物权限和超时回收。</td></tr>
+<tr><th scope="row">观测<small>OpenTelemetry / Langfuse</small></th>
+  <td data-label="状态">已有 Langfuse。公共包追踪接入拟建设。</td><td data-label="理由">用一次请求的轨迹定位模型、检索和工具问题。</td><td data-label="验证">从运行 ID 回查应用版本及跨服务调用。</td></tr>
+<tr><th scope="row">评测<small>OpenJudge / Langfuse</small></th>
+  <td data-label="状态">OpenJudge 已选待接入。适配拟建设。</td><td data-label="理由">复用评分器与批量执行，平台只补运行数据适配和结果关联。</td><td data-label="验证">验证工具轨迹转换、裁判一致性、漏评识别和候选版本匹配。</td></tr>
+<tr><th scope="row">发布与运行<small>GitLab / Jenkins / Docker Compose</small></th>
+  <td data-label="状态">已有 GitLab、Jenkins、Linux、Docker、Compose。管理面拟建设。</td><td data-label="理由">把发布决策、实际部署位置和分发范围关联到同一版本。</td><td data-label="验证">确认企业身份对接、镜像仓库。核对部署健康与可用入口，验证失败时真实路由回切。</td></tr>
+</tbody></table>
+<p class="example">Higress、RocketMQ 和 DojoZero 暂缓引入。若多个应用反复为同一类 HTTP 接口编写 MCP 适配，再评估 Higress。若停机期间的报警需要补处理，再评估 RocketMQ。若固定样例难以检验 Agent 在连续事件中的判断，再评估 DojoZero。</p>
 </section>
 <section id="case" aria-labelledby="c-h">
-<div class="head"><h2 id="c-h">设备报警助手的开发与使用</h2><p>在 DSH 中开发，通过独立页面或 API 使用。</p></div>
+<div class="section-head"><h2 id="c-h">设备报警助手的开发与使用</h2><p>在 DSH 中开发，通过独立页面或 API 使用。</p></div>
 <dl class="intents">
 <div><dt>开发助手</dt><dd>“给班组做一个报警助手。”</dd><dd>在 DSH 中生成源码、用测试身份验证样例并发起发布。</dd></div>
 <div><dt>员工使用</dt><dd>“这台设备报 E101，怎么处理？”</dd><dd>在报警助手独立页面输入设备编号和报警码，查看建议与出处。</dd></div>
@@ -520,14 +266,14 @@ footer{border-top:1px solid var(--rule);padding:13px 0 30px;font-size:14px;color
 <ol class="timeline">
 <li><span class="who">提出需求</span><span class="what">设备工程师提供输入样例，约定型号不明先追问，回答须引用规程。</span><span class="out">产物 · 输入输出约定和样例</span></li>
 <li><span class="who">模板构建</span><span class="what">DSH 从 AgentScope 模板生成源码，引用设备 MCP、手册知识库和“规程引用”Skill，补入追问规则。</span><span class="out">产物 · GitLab 工程与应用清单</span></li>
-<li><span class="who">沙箱预览与评测</span><span class="what">创建者以测试身份验证正常命中、型号不明、资料缺失和跨工厂无权读取四类样例。</span><span class="out">产物 · 预览入口和回归结果</span></li>
-<li><span class="who">发布与分发</span><span class="what">有权人员发起发布，Jenkins 部署到指定 Linux 主机。通过检查后分发独立页面地址与 API 接入信息。</span><span class="out">产物 · 版本、主机和访问地址</span></li>
-<li><span class="who">实际运行</span><span class="what">设备 MCP 查型号 → 按员工权限检索手册 → LiteLLM 生成有出处的建议 → Langfuse 关联轨迹。上传日志且需执行分析脚本时，才申请任务沙箱。</span><span class="out">产物 · 建议、条款和运行 ID</span></li>
+<li><span class="who">沙箱预览与评测</span><span class="what">创建者在项目沙箱中预览，从 DSH 或 CLI 发起评测。用测试身份验证正常命中、型号不明、资料缺失和跨工厂无权读取四类样例，由 OpenJudge 与确定性规则评分。</span><span class="out">产物 · 预览入口和回归结果</span></li>
+<li><span class="who">发布与分发</span><span class="what">管理面核验发布权及与候选版本匹配的完整、通过的评测结果。Jenkins 构建镜像并部署至指定 Linux 主机。管理面核对健康端点与发布版本后分发页面和 API。</span><span class="out">产物 · 版本、主机和访问地址</span></li>
+<li><span class="who">实际运行</span><span class="what">设备 MCP 查型号，助手在应用与员工共同获准的范围内检索手册，通过 LiteLLM 调用模型生成有出处的建议。Langfuse 按运行 ID 关联实际调用。上传日志且需执行分析脚本时，才申请任务沙箱。</span><span class="out">产物 · 建议、条款和运行 ID</span></li>
 <li><span class="who">研发接手优化</span><span class="what">研发从失败轨迹定位型号误判，在原仓库调整工具选择、补充样例并发布。DSH 从含人工改动的版本继续。</span><span class="out">产物 · 同一应用 ID 下的新版本</span></li>
 </ol>
 <p class="repeat"><strong>第二个应用怎样复用？</strong>　维修交接班助手沿用同一模板和公共包，复用设备 MCP 与“规程引用”Skill，只新增交接班规则与页面。两个助手分别授权、独立发布，也可以使用不同版本的 Skill。</p>
 </section>
 </main>
-<footer>企业 AgentOS · 架构评审　｜　选型状态更新于 2026 年 12 月 3 日。</footer>
+<footer class="page"><time datetime="2026-12-03">2026-12-03</time><a href="research/agentos-platform-audit.md">专项复审依据</a><a href="research/agentscope-shared-ai-services.md">共享服务接口与联调样例</a><a href="#architecture">返回总架构图</a></footer>
 </body>
 </html>

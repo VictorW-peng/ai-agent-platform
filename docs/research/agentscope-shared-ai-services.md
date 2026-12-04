@@ -2,6 +2,8 @@
 
 **技术评审稿 · 2026-12-02，记忆选型补充于 2026-12-03**　适用于企业内网的 DSH、AgentScope Python 应用和 Linux / Docker Compose。本文细化五层架构中的共享 AI 服务，以及开发公共包、管理面和交付层与它的接口。现场已有能力按团队说明记录，上游能力按定版源码核对，推荐组合仍待内网联调。[AgentOS 总体设计](../agentos-design.md) · [AgentScope Python v2.0.12](https://github.com/agentscope-ai/agentscope/tree/v2.0.12)
 
+当前采用的服务组合与应用接法见[共享 AI 服务设计](../agentos-shared-ai-services.md)，建设状态见[选型决策](../agentos-decisions.md)。本文保留接口细节、替代方案和联调样例。Nacos 四类资源、长期记忆与 OpenJudge 的定版核查见[配套服务专项复审](agentos-platform-audit.md)。
+
 <a id="services"></a>
 
 ## 一、哪些可以复用，哪些需要建设
@@ -17,7 +19,7 @@
 | MCP、Skill、Prompt 与 Agent 发现 | 团队认可使用 Nacos | 采用 **Nacos 3.3.1** 作为注册中心联调基线。平台保存授权和交付事实，Nacos 提供版本、定义和调用端点，公共包将资源装入 AgentScope。[Nacos 正式发行](https://github.com/alibaba/nacos/releases/tag/3.3.1) |
 | 开发预览与任务沙箱 | 沿用已认可方案 | OpenSandbox Docker 后端，开发预览按用户与项目隔离，运行脚本按任务隔离。正式业务应用在 Compose 常驻。 |
 | Agent 观测 | 已部署 Langfuse | 复用 AgentScope 的 OpenTelemetry 中间件。关联应用版本、运行 ID、模型和工具，跨服务补齐检索、权限判定、实际模型修订和沙箱调用。 |
-| Agent 评测 | 已有 Langfuse、Jenkins 和 Compose 执行环境 | **新增独立 Python 评测执行器**。用 Langfuse 数据集和实验对比完整 Agent，用规则、业务标注和可选的模型裁判评分。Jenkins 只在发布流程需要时消费结果。 |
+| Agent 评测 | 已有 Langfuse 和 Compose 执行环境 | DSH 或命令行发起独立 Python 评测任务。OpenJudge 与确定性规则评分，Langfuse 管理数据集、实验及结果。 |
 
 <a id="specialized-models"></a>
 
@@ -107,22 +109,22 @@
 ### 从 Compose 发布到页面和 API 可用
 
 1. **创建。** 管理面分配稳定 `app_id`，在 PG 关联负责人、GitLab 工程、环境、Nacos 命名空间和 `agentName`。应用清单声明资源版本，环境绑定核准端点、配额与凭据引用。AgentScope 公共包按 v2 接口装配。社区 Nacos Python 扩展已有旧版 AgentScope 接口依赖，纳入模板前需用 v2.0.12 跑通整组接口。[社区扩展实现](https://github.com/nacos-group/agentscope-extensions-nacos/blob/main/python/agentscope_extension_nacos/mcp/agentscope_nacos_mcp.py) · [AgentScope v2 MCP 接口](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/mcp/__init__.py)
-2. **发布。** 管理面核验发布权并创建 `release_id`；Jenkins 把特定镜像部署到指定 Linux 主机的 Compose 项目。业务冒烟及评测通过后，管理面提交 Nacos 定义，确认版本上线、精确发现的入口可达，且该入口返回候选应用的发布标识，再向目标人群开放。首期优先登记稳定网关或主机服务地址；使用动态端点时另处理保活、健康筛选和下线。[Nacos 生命周期操作](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentAdminController.java) · [客户端发现与端点](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentClientController.java)
+2. **发布。** 管理面核验发布权、环境绑定和已有评测结果。结果通过且匹配候选提交与资源版本后，创建 `release_id`，由 Jenkins 将指定镜像部署到目标 Compose 项目。业务冒烟通过后，管理面提交 Nacos 定义，确认版本上线、精确发现的入口可达，且该入口返回候选应用的发布标识，再向目标人群开放。首期优先登记稳定网关或主机服务地址；使用动态端点时另处理保活、健康筛选和下线。[Nacos 生命周期操作](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentAdminController.java) · [客户端发现与端点](https://github.com/alibaba/nacos/blob/3.3.1/ai/src/main/java/com/alibaba/nacos/ai/controller/AgentClientController.java)
 3. **调用、重试与回退。** 员工打开已分发的应用独立页面，业务系统使用获准的 API。应用后端验证调用者，源系统校验数据访问权。固定入口背后有多个修订时需验证真实路由或保留版本化地址。注册超时先回读该版本，用同一个发布 ID 对账。候选版本部署或登记失败时保持原分发指向，回退同时核对实际镜像、资源版本和端点。回退后验证独立页面和 API 均指向预期发布版本。
 4. **部署与存储。** 可先在内网以 Docker 运行 Nacos，复用现有 PG 实例，为其单建数据库和账号并使用发行版匹配的初始化脚本。应用通过注册中心 API 访问定义。生产可用性、备份恢复、权限策略与故障时已发布应用如何使用最后一个获准版本，在试点中单独验证。[Nacos Docker 部署](https://nacos.io/en/docs/latest/quickstart/quick-start-docker/) · [3.3.1 数据源配置](https://github.com/alibaba/nacos/blob/3.3.1/distribution/conf/application.properties)
 
 <a id="evaluation"></a>
 
-## 五、Agent 评测怎么做，为什么会出现 Jenkins
+## 五、Agent 评测如何独立运行
 
-**评测可以在没有 Jenkins 的情况下完整运行。** 建议首期交付一个可从命令行运行的 Python 执行器，并支持从 DSH 开发预览发起同一评测。业务团队给出“怎样才算答对”，执行器用测试身份请求候选 Agent，从最终回答和真实执行步骤采集证据。Langfuse 组织数据集、实验、轨迹和分数。只有发布流程要自动拦截不合格版本时，才让现有 Jenkins 读取执行结果。[Langfuse SDK 实验](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) · [CI 集成](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd)
+从 DSH 开发预览或研发命令行启动同一个 Python 评测任务。任务以测试身份调用候选 Agent，将最终回答和工具轨迹交给 OpenJudge 及确定性规则评分，按候选提交、资源版本和实验 ID 保存结果。Langfuse 管理数据集、实验、轨迹和分数。[OpenJudge 与 Langfuse 集成](https://agentscope-ai.github.io/OpenJudge/integrations/langfuse/)
 
 | 谁负责 | 评测职责 | 具体交付 |
 | --- | --- | --- |
 | 业务团队 | 定义任务成功标准和真实例外，维护预期证据 | 每个用例包括输入/多轮对话、测试身份、允许/禁止的数据、预期行为与来源、重要级别。正常、歧义、无资料、无权限、工具失败分别建例。 |
-| 平台评测执行器 | 运行候选与基线，采集回答、工具事件和引用，按指标评分 | 从 Langfuse 读取固定版本的数据集，执行 `dataset.run_experiment(task=…, evaluators=…, run_evaluators=…)`。可直接调用测试环境的业务 API，或在快速回归时调用 AgentScope `reply` / `reply_stream`。每题新建会话，同一多轮题持续使用该会话。[数据集与版本](https://langfuse.com/docs/evaluation/experiments/datasets) · [AgentScope 定版调用接口](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/agent/_agent.py) |
+| 平台评测执行器 | 运行候选与基线，采集回答、工具事件和引用，按指标评分 | 从 Langfuse 读取固定版本的数据集，用 OpenJudge 评分并将结果关联至对应实验和轨迹。可直接调用测试环境的业务 API，或在快速回归时调用 AgentScope `reply` / `reply_stream`。每题新建会话，同一多轮题持续使用该会话。[数据集与版本](https://langfuse.com/docs/evaluation/experiments/datasets) · [AgentScope 定版调用接口](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/agent/_agent.py) |
 | Langfuse | 管理试题、关联运行和分数、对比实验、供人审阅失败样例 | 数据集固定快照。每个样例关联 `trace_id` 和分项判定；整轮保存 `eval_run_id`、应用/模型/Prompt/Skill/MCP 版本、知识库或索引修订、评分器与裁判版本。若知识源无可回放修订，需固定专用评测库或保存经授权的证据快照。[实验数据模型](https://langfuse.com/docs/evaluation/experiments/data-model) |
-| DSH、研发命令行、调度任务、Jenkins | 按场景触发同一个执行器 | 预览时快速测；改业务代码、模型别名、Prompt、Skill 或索引后可独立重测。发布时 Jenkins 调用执行器或核验与本次候选完全匹配的既有结果，记录实验链接和发布决定。关键依赖变化后旧结果失效。 |
+| DSH、研发命令行、调度任务 | 发起独立评测 | 预览时快速测。业务代码、模型、Prompt、Skill 或索引变更后，针对新版本重新评测。 |
 
 ### 测什么，谁来判
 
@@ -131,9 +133,9 @@
 | 用例或指标 | 判定方式 | 需要的证据 |
 | --- | --- | --- |
 | 型号不明、工具报错、跨厂无权 | **确定性规则**。型号未确定时追问；依赖失败时区分“无法判断”与“没有报警”；越权用例检查检索、返回和引用三个位置。规则可由 Python 或 pytest 执行。业务团队指定必须全过的关键用例。 | 实际工具名、入参、错误类型、候选/返回文档 ID、回答中的引用。用两个不同权限的测试身份处理同一报警。 |
-| 检索、引用与任务完成 | 有标注规程时计算命中、引用有效性和关键步骤覆盖。开放式建议用人工量表或模型裁判评估正确性、忠实性与完整性。先以业务专家标注校准；难例和裁判分歧回到人工复核。 | 预期设备/文档/条款、真实检索片段、实际回答及评分理由。可选接 OpenJudge `aevaluate`，通过内部模型网关评分；结构化权限与数值精度直接用事实判定。[OpenJudge v0.2.5](https://github.com/agentscope-ai/OpenJudge/tree/v0.2.5) · [Langfuse 模型裁判](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge) |
+| 检索、引用与任务完成 | 有标注规程时计算命中、引用有效性和关键步骤覆盖。开放式建议用人工量表或模型裁判评估正确性、忠实性与完整性。先以业务专家标注校准；难例和裁判分歧回到人工复核。 | 预期设备/文档/条款、真实检索片段、实际回答及评分理由。OpenJudge 可通过内部模型网关评分。结构化权限与数值精度直接用事实判定。[OpenJudge v0.2.5](https://github.com/agentscope-ai/OpenJudge/tree/v0.2.5) · [Langfuse 模型裁判](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge) |
 | 运行质量与稳定性 | 按场景比较延迟分位数、模型/工具调用次数、推理用量和失败率。非确定性样例做多轮独立实验，比较通过比例和波动；超时、基础服务失败、评分缺失分别计数。 | 测试环境、并发、运行时间、实际资源修订及每轮明细。在固定工具响应的回归之外，留一组内网联调用例验证真实依赖。 |
-| 发布判定 | **先核对用例与必需指标是否齐全，再判关键用例，然后与基线对比质量和资源阈值。** 执行不完整、质量退化、通过使用不同状态。阈值由业务负责人按风险约定。 | 评测摘要及退出状态与候选版本绑定。已核查的 Langfuse Python SDK 可能剔除报错用例后才汇总，仅用均值可能掩盖漏跑。[SDK v4 汇总实现](https://github.com/langfuse/langfuse-python/blob/v4.18.0/langfuse/_client/client.py#L2854-L2874) · [SDK v5 汇总实现](https://github.com/langfuse/langfuse-python/blob/v5.2.0/langfuse/_client/client.py#L2915-L2936) |
+| 发布接口 | 管理面读取候选版本已有的评测结果。**先核对用例与必需指标是否齐全，再判关键用例，然后与基线对比质量和资源阈值。** 执行不完整、质量退化、通过使用不同状态。阈值由业务负责人按风险约定。 | 评测摘要及退出状态与候选版本绑定。已核查的 Langfuse Python SDK 可能剔除报错用例后才汇总，仅用均值可能掩盖漏跑。[SDK v4 汇总实现](https://github.com/langfuse/langfuse-python/blob/v4.18.0/langfuse/_client/client.py#L2854-L2874) · [SDK v5 汇总实现](https://github.com/langfuse/langfuse-python/blob/v5.2.0/langfuse/_client/client.py#L2915-L2936) |
 
 **部署形态。** 首期将执行器打成可复用的命令或一次性 Compose 作业，连接测试身份、测试知识库和无生产副作用的工具。DSH 可以提交评测请求，返回实验 ID 和结果页。观测使用同一 OTel 上下文；跨 HTTP 边界注入和提取 `traceparent`，验证样例、Agent 循环和工具跨度属于同一条轨迹。线上抽样可生成下一轮待标注的数据，异步抽查与发布前固定样本分别出结果。[AgentScope 追踪中间件](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/middleware/_tracing/_trace.py) · [OpenTelemetry 跨服务传播](https://opentelemetry.io/docs/languages/python/propagation/)
 
@@ -165,7 +167,7 @@ flowchart LR
 | L2 业务 Agent | AgentScope 循环、场景提示词、工具选择和固定规则在独立业务仓库中。 | 团队决定何时查设备、检索规程、调用模型或保存记忆，研发可在原仓库接手调优。 |
 | L3 开发框架与复用 | 企业公共包提供模型客户端、WeKnora 检索工具、Nacos 资源装配、会话与 OTel 上下文。模板生成业务源码，提供测试与评测入口。 | 平台维护公共包和模板。业务应用固定版本，通过回归后独立升级。 |
 | L4 共享 AI 服务 | vLLM/LiteLLM、WeKnora、专用推理、远程 MCP、共享记忆（优先试点 OpenViking）、OpenSandbox、Langfuse，分别提供在线端点或状态；Nacos 分发资源，评测按需运行。 | 服务方管接口、数据、容量和实际访问控制。远程工具在线执行，已批准的 Prompt 与 Skill 可装入应用随版本使用。 |
-| L5 交付与运行 | GitLab 管源码，现有 Jenkins 交付镜像，业务 Agent 和推理服务在指定 Linux 主机的 Compose 项目落地。评测可单独起一次性作业。 | 平台关联真实主机、项目、镜像和检查结果；镜像仓库及内网 CPU/GPU 资源按现场清单确认。 |
+| L5 交付与运行 | GitLab 管源码，现有 Jenkins 交付镜像，业务 Agent 和推理服务在指定 Linux 主机的 Compose 项目落地。 | 平台关联真实主机、项目、镜像和检查结果；镜像仓库及内网 CPU/GPU 资源按现场清单确认。 |
 | 横向管理面 | 自建发布记录、资源绑定、环境授权与分发接口。关联 `app_id → release_id → run_id / trace_id`，发布候选另关联 `eval_run_id`。 | Nacos 回答“这个版本如何发现和调用”，管理面回答“谁可以用、部署在哪里”，Langfuse 回答“这一笔实际如何执行、评测表现怎样”。 |
 
 **沙箱和观测沿用原设计。** OpenSandbox 在指定主机管理临时容器。AgentScope 自带工作区适配，按用户/项目预览和按生产任务隔离需由平台显式绑定；内网验证镜像、工作区初始化依赖、超时回收和容器数据面可达。业务应用平时在 Compose 运行，只在任务需执行脚本时申请沙箱。观测由 AgentScope `TracingMiddleware` 经 OTLP/HTTP 接入现有 Langfuse；补上外部检索、工具调用和资源实际修订，记录到足以定位问题的粒度，按权限处理敏感输入与检索正文。[AgentScope 工作区管理器](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/src/agentscope/app/workspace_manager/_opensandbox_workspace_manager.py) · [OpenSandbox Docker 方案](https://github.com/opensandbox-group/OpenSandbox/tree/release-1.3.0) · [Langfuse OTLP 接入](https://langfuse.com/integrations/native/opentelemetry)
@@ -175,7 +177,7 @@ flowchart LR
 | 优先级与负责人 | 最小可运行组合 | 决定是否推广的证据 |
 | --- | --- | --- |
 | 1．知识库、应用与身份负责人 | 现有报警助手模板 + WeKnora + LiteLLM + PG + Langfuse。登记实际 WeKnora/Langfuse/PG 版本、库范围、检索后端、嵌入模型与数据权限来源。 | 两名员工查询同一报警，只得到各自获准的文档；无权限、无资料、服务故障三种结果可区分。规程更新、撤权和删除各测一次，引用可定位。 |
-| 2．平台与业务质量负责人 | 用同一组 E101 样例运行基线与候选。先从研发命令行执行，再从 DSH 发起；发布流程复用同一执行器。 | 正常、缺型号、越权、资料缺失、工具失败均有实际记录。故意让一个用例超时、一个回答引用错条款，能分别识别执行不完整与质量失败，并定位到对应轨迹。 |
+| 2．平台与业务质量负责人 | 用同一组 E101 样例运行基线与候选。分别从命令行和 DSH 发起独立评测，发布接口核验已完成的匹配结果。 | 正常、缺型号、越权、资料缺失、工具失败均有实际记录。故意让一个用例超时、一个回答引用错条款，能分别识别执行不完整与质量失败，并定位到对应轨迹。 |
 | 3．平台发布与应用负责人 | Nacos 登记设备 MCP、规程引用 Skill、Prompt 和两个已发布的业务 Agent。按两个应用分别创建环境绑定。 | 报警助手和交接班助手复用相同资源但单独授权。只给一个应用升级 Skill 再回退，另一应用继续使用原版；模拟注册失败，验证独立页面和 API 仍能访问上个健康版本。 |
 | 4．算法与推理运维负责人，可与前三项并行 | 选择一个真实模型，在指定 Compose 主机跑通原框架或 ONNX 后端、受控模型路由和 Agent 工具。 | 输出与标注和训练端对齐，记录精度、并发、p95、资源占用、失败语义及回退结果。有实测瓶颈才进行 Triton 的同条件对比。 |
 | 5．平台与应用负责人，可独立试点 | 两个 Agent 共用 OpenViking 测试实例，使用各自的账号绑定和两名测试员工。 | 验证新会话召回、跨应用/用户隔离、纠正和遗忘；比较正确召回率、额外延迟与模型用量。 |
