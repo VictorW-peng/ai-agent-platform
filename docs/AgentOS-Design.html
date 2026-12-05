@@ -75,6 +75,26 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
  tbody tr{padding:10px 0;border-bottom:1px solid var(--rule)}tbody th,tbody td{border:0;padding:2px 0}td[data-label]:before{content:attr(data-label) "　";font-weight:600;color:var(--navy)}
 }
 @media print{.page{width:100%}nav,.hint{display:none}.diagram{overflow:visible}svg{min-width:0}figure,.card,tr{break-inside:avoid}section{margin:16px 0}}
+#tools svg .surface { fill: #fff; stroke: #b8bfc9; stroke-width: 1.15; }
+#tools svg .focus { fill: #fcf1e9; stroke: #c45b29; stroke-width: 1.7; }
+#tools svg .source { fill: #eaecef; stroke: #acb3bf; stroke-width: 1.15; }
+#tools svg .tag { fill: var(--muted); font-size: 13px; font-weight: 600; }
+#tools svg .name { font-size: 21px; font-weight: 650; }
+#tools svg .big { font-size: 24px; font-weight: 650; }
+#tools svg .copy { font-size: 15px; fill: var(--muted); }
+#tools svg .em { font-size: 16px; font-weight: 650; }
+#tools svg .code { fill: var(--muted); font: 14px var(--mono); }
+#tools svg .route { fill: none; stroke-width: 1.65; }
+#tools svg .binding { stroke: var(--muted); stroke-dasharray: 3 5; }
+#tools svg .req { stroke: var(--blue); }
+#tools svg .resp { stroke: var(--blue); stroke-dasharray: 7 5; }
+#tools svg .trace { stroke: var(--muted); stroke-dasharray: 1 5; stroke-linecap: round; }
+#tools svg .label { text-anchor: middle; font-size: 13px; fill: var(--muted); font-weight: 550; }
+#tools svg .rule { stroke: var(--rule); stroke-width: 1; }
+#tools svg .legend { font-size: 14px; fill: var(--muted); }
+#modules{margin:20px 0 24px}
+.module-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 0;padding:0;list-style:none}
+.module-links a{display:inline-block;padding:3px 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -82,10 +102,10 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
   <h1>企业 <span>AgentOS</span> 平台设计</h1>
   <p>每个业务应用用 AgentScope 运行自己的 Agent，跨应用复用由企业模板、公共包和共享服务承担。</p>
 </header>
-<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#reuse">共享 AI 服务</a><a href="#decisions">选型决策</a><a href="#case">设备报警助手</a></nav>
+<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#modules">模块导航</a><a href="#tools">工具接入图</a><a href="#reuse">共享 AI 服务</a><a href="#decisions">选型决策</a><a href="#case">设备报警助手</a></nav>
 <main class="page">
 <section id="architecture" aria-labelledby="a-h">
-<div class="section-head"><h2 id="a-h">AgentScope 在平台中的位置</h2><a href="agentos-design.md">阅读总体设计</a></div>
+<div class="section-head"><h2 id="a-h">AgentScope 在平台中的位置</h2><a href="architecture/overview.md">阅读总体设计</a></div>
 <p class="hint">架构图可在框内横向滚动。图下有文字说明。</p>
 <figure>
 <div class="diagram" tabindex="0" role="region" aria-label="可横向滚动的企业 AgentOS 总架构图">
@@ -173,6 +193,19 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 <path d="M352 632 H384" stroke="#365b7c" stroke-width="2" stroke-dasharray="5 4"/><text class="small" x="396" y="637">虚线　平台授权、轨迹上报或独立评测</text>
 </svg></div>
 <figcaption>第二个应用可以从同一模板生成源码并锁定公共包版本，再申请自己的资源绑定。管理面把发布版本与镜像、运行主机、分发范围关联起来。</figcaption></figure>
+<div id="modules" aria-labelledby="modules-heading">
+<h3 id="modules-heading">模块设计</h3>
+<ul class="module-links">
+  <li><a href="architecture/tools/design.md">业务工具接入</a></li>
+  <li><a href="architecture/shared-ai/overview.md">共享服务总览</a></li>
+  <li><a href="architecture/shared-ai/models.md">大模型与专用推理</a></li>
+  <li><a href="architecture/shared-ai/knowledge.md">企业知识检索</a></li>
+  <li><a href="architecture/shared-ai/memory.md">会话恢复与长期记忆</a></li>
+  <li><a href="architecture/shared-ai/registry.md">MCP、Skill、Prompt、Agent 注册与发现</a></li>
+  <li><a href="architecture/shared-ai/sandbox.md">开发预览与任务沙箱</a></li>
+  <li><a href="architecture/shared-ai/observability.md">Agent 运行观测</a></li>
+  <li><a href="architecture/shared-ai/evaluation.md">Agent 评测</a></li>
+</ul></div>
 <div id="flows" class="flow" aria-labelledby="f-h">
 <h3 id="f-h">从创建到上线</h3>
 <ol class="steps">
@@ -183,8 +216,109 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 </ol></div>
 <p class="example"><strong><a href="#case">E101 请求</a></strong>　独立页面或 API → 报警助手 → 设备 MCP 查型号、按员工权限检索手册 → 返回附出处的建议。<br>实际调用另行上报 Langfuse，按运行 ID 回查。</p>
 </section>
+<section id="tools" aria-labelledby="tools-heading">
+<div class="section-head"><h2 id="tools-heading">业务工具接入架构</h2><a href="architecture/tools/design.md">阅读工具详设</a></div>
+<p class="intro">平台按应用和环境授予工具使用权限。业务 Agent 通过获准的工具访问源系统，源系统按调用身份校验数据和操作权限。</p>
+<p class="hint">图幅较宽，可在图内横向滚动。</p>
+<figure><div class="diagram" tabindex="0" role="region" aria-label="工具架构图，可横向滚动">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="agentos-business-tool-architecture-title agentos-business-tool-architecture-desc">
+<title id="agentos-business-tool-architecture-title">业务工具接入架构</title>
+<desc id="agentos-business-tool-architecture-desc">应用与工具授权管理维护各应用获准使用的工具及版本。企业公共包从 Nacos 解析对应端点，业务 Agent 通过业务域 MCP 服务访问源系统。源系统按调用主体校验权限，调用轨迹通过 OpenTelemetry 上报 Langfuse。</desc>
+<defs>
+<marker id="agentos-business-tool-architecture-blue" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path fill="#2e5aa8" d="M0 0 L8 4 L0 8 Z"/></marker>
+<marker id="agentos-business-tool-architecture-slate" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path fill="#4f5d75" d="M0 0 L8 4 L0 8 Z"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M146 148 V236" class="route binding" marker-end="url(#agentos-business-tool-architecture-slate)"/>
+<path d="M392 148 V236" class="route binding" marker-end="url(#agentos-business-tool-architecture-slate)"/>
+<path d="M612 236 V200 Q612 192 604 192 H520 Q512 192 512 184 V148" class="route binding" marker-end="url(#agentos-business-tool-architecture-slate)"/>
+<path d="M764 148 V236" class="route binding" marker-end="url(#agentos-business-tool-architecture-slate)"/>
+<path d="M424 344 H552" class="route req" marker-end="url(#agentos-business-tool-architecture-blue)"/>
+<path d="M552 416 H424" class="route resp" marker-end="url(#agentos-business-tool-architecture-blue)"/>
+<path d="M880 344 H976" class="route req" marker-end="url(#agentos-business-tool-architecture-blue)"/>
+<path d="M976 416 H880" class="route resp" marker-end="url(#agentos-business-tool-architecture-blue)"/>
+<path d="M232 508 V564" class="route trace" marker-end="url(#agentos-business-tool-architecture-slate)"/>
+<rect x="154" y="183" width="96" height="18" fill="#f5f5f5"/><text x="202" y="197" class="label" >获准工具清单</text>
+<rect x="288" y="183" width="92" height="18" fill="#f5f5f5"/><text x="334" y="197" class="label" >固定版本端点</text>
+<rect x="533" y="167" width="74" height="18" fill="#f5f5f5"/><text x="570" y="181" class="label" >登记版本</text>
+<rect x="774" y="183" width="70" height="18" fill="#f5f5f5"/><text x="809" y="197" class="label" >生成服务</text>
+<rect x="450" y="317" width="76" height="18" fill="#f5f5f5"/><text x="488" y="331" class="label" >MCP 调用</text>
+<rect x="441" y="389" width="94" height="18" fill="#f5f5f5"/><text x="488" y="403" class="label" >结构化结果</text>
+<rect x="885" y="317" width="86" height="18" fill="#f5f5f5"/><text x="928" y="331" class="label" >业务接口</text>
+<rect x="886" y="389" width="84" height="18" fill="#f5f5f5"/><text x="928" y="403" class="label" >业务记录</text>
+<rect x="241" y="529" width="86" height="18" fill="#f5f5f5"/><text x="284" y="543" class="label" >脱敏轨迹</text>
+<g data-node="true">
+<rect x="40" y="44" width="212" height="104" rx="6" class="surface"/>
+<text x="58" y="70" class="tag" >分配使用范围</text>
+<text x="58" y="99" class="name" >应用与工具授权管理</text>
+<text x="58" y="128" class="copy" >应用 × 环境 × 工具版本</text>
+</g>
+<g data-node="true">
+<rect x="320" y="44" width="248" height="104" rx="6" class="surface"/>
+<text x="340" y="70" class="tag" >资源注册与发现</text>
+<text x="340" y="99" class="name" >Nacos 3.3.1</text>
+<text x="340" y="128" class="copy" >定义版本与端点 · 已选待接入</text>
+</g>
+<g data-node="true">
+<rect x="648" y="44" width="232" height="104" rx="6" class="surface"/>
+<text x="668" y="70" class="tag" >平台团队维护</text>
+<text x="668" y="99" class="name" >业务工具服务模板</text>
+<text x="668" y="128" class="copy" >MCP 入口、源接口适配、测试</text>
+</g>
+<g data-node="true">
+<rect x="40" y="236" width="384" height="272" rx="6" class="surface"/>
+<text x="60" y="268" class="tag" >业务 Agent 应用模板 · DSH 生成</text>
+<text x="60" y="306" class="big" >独立部署的业务 Agent</text>
+<text x="60" y="337" class="em" >应用声明所需工具及版本</text>
+<text x="60" y="364" class="copy" >通过页面或 API 提供场景能力</text>
+<line class="rule" x1="60" y1="385" x2="404" y2="385"/>
+<text x="60" y="414" class="em" >每个后端内的企业公共包</text>
+<text x="60" y="442" class="copy" >核对工具契约，装配应用获准的工具</text>
+<text x="60" y="468" class="copy" >传递可信身份、运行 ID 与调用 ID</text>
+<text x="60" y="491" class="code" >AgentScope · Toolkit · MCPClient</text>
+</g>
+<g data-node="true">
+<rect x="552" y="236" width="328" height="272" rx="6" class="focus"/>
+<text x="572" y="268" class="tag" >工具团队独立发布 · 跨应用复用</text>
+<text x="572" y="306" class="big" >业务域 MCP 服务</text>
+<text x="572" y="337" class="copy" >封装源系统接口，按业务口径提供工具</text>
+<line class="rule" x1="572" y1="355" x2="860" y2="355"/>
+<text x="572" y="386" class="tag" >适配</text>
+<text x="626" y="386" class="copy" >业务 API、SDK 或受控视图</text>
+<text x="572" y="420" class="tag" >查询</text>
+<text x="626" y="420" class="copy" >参数校验、分页与聚合</text>
+<text x="572" y="454" class="tag" >写入</text>
+<text x="626" y="454" class="copy" >按需接入，支持幂等或结果核对</text>
+<text x="572" y="489" class="copy" >查询结果标明来源、截至时间及完整性</text>
+</g>
+<g data-node="true">
+<rect x="976" y="236" width="264" height="272" rx="6" class="source"/>
+<text x="996" y="268" class="tag" >数据方维护</text>
+<text x="996" y="306" class="big" >业务源系统</text>
+<text x="996" y="340" class="em" >业务系统或数据平台</text>
+<text x="996" y="370" class="code" >HTTP / RPC / SDK</text>
+<text x="996" y="394" class="copy" >或数据方批准的只读视图</text>
+<line class="rule" x1="996" y1="416" x2="1220" y2="416"/>
+<text x="996" y="448" class="em" >校验对象、字段及操作权限</text>
+<text x="996" y="478" class="copy" >提供权威记录及源端请求 ID</text>
+</g>
+<g data-node="true">
+<rect x="40" y="564" width="384" height="76" rx="6" class="surface"/>
+<text x="60" y="594" class="em" >OpenTelemetry → Langfuse</text>
+<text x="60" y="620" class="copy" >按运行 ID 关联工具版本、耗时及源端请求 ID</text>
+</g>
+<text x="552" y="585" class="tag" >授权边界</text>
+<text x="552" y="616" class="em" >平台批准应用可用的工具，源系统核验调用主体可访问的数据与操作。</text>
+<line class="rule" x1="40" y1="664" x2="1240" y2="664"/>
+<path d="M40 692 h44" class="route req" marker-end="url(#agentos-business-tool-architecture-blue)"/><text x="95" y="697" class="legend" >在线请求</text>
+<path d="M244 692 h44" class="route resp" marker-end="url(#agentos-business-tool-architecture-blue)"/><text x="299" y="697" class="legend" >返回数据</text>
+<path d="M448 692 h44" class="route binding" marker-end="url(#agentos-business-tool-architecture-slate)"/><text x="503" y="697" class="legend" >发布或装配时传递的信息</text>
+<path d="M800 692 h44" class="route trace" marker-end="url(#agentos-business-tool-architecture-slate)"/><text x="855" y="697" class="legend" >观测上报</text>
+</svg>
+</div><figcaption><strong>固定版本如何生效</strong>　公共包装配时比对注册定义和实际端点。若版本下线或契约不兼容，该工具标为不可用。</figcaption></figure>
+</section>
 <section id="reuse" aria-labelledby="r-h">
-<div class="section-head"><h2 id="r-h">共享 AI 服务</h2><a href="agentos-shared-ai-services.md">阅读服务设计</a></div>
+<div class="section-head"><h2 id="r-h">共享 AI 服务</h2><a href="architecture/shared-ai/overview.md">阅读服务设计</a></div>
 <p class="intro">应用清单声明需要什么 → 环境绑定确定获准使用什么 → 运行记录说明这一次实际用了什么。各应用独立授权、锁定依赖，可以在不同时间升级。</p>
 <div class="cards">
 <article class="card">
@@ -225,7 +359,7 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 </div>
 </section>
 <section id="decisions" aria-labelledby="d-h">
-<div class="section-head"><h2 id="d-h">选型决策与验证条件</h2><a href="agentos-decisions.md">阅读决策与调研依据</a></div>
+<div class="section-head"><h2 id="d-h">选型决策与验证条件</h2><a href="decisions/agentos-decisions.md">阅读决策与调研依据</a></div>
 <p class="intro">已有设施可作为联调起点。已选组件仍须验证企业接入，试点能力按隔离与效果决定是否推广。企业身份对接方式、镜像仓库地址及主机拉取权限待确认。</p>
 <table aria-labelledby="d-h">
 <thead><tr><th scope="col">能力与选型</th><th scope="col">当前状态</th><th scope="col">选择理由</th><th scope="col">验证条件</th></tr></thead>
@@ -274,6 +408,6 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 <p class="repeat"><strong>第二个应用怎样复用？</strong>　维修交接班助手沿用同一模板和公共包，复用设备 MCP 与“规程引用”Skill，只新增交接班规则与页面。两个助手分别授权、独立发布，也可以使用不同版本的 Skill。</p>
 </section>
 </main>
-<footer class="page"><time datetime="2026-12-03">2026-12-03</time><a href="research/agentos-platform-audit.md">专项复审依据</a><a href="research/agentscope-shared-ai-services.md">共享服务接口与联调样例</a><a href="#architecture">返回总架构图</a></footer>
+<footer class="page"><time datetime="2026-12-05">2026-12-05</time><a href="research/agentos-platform-audit.md">专项复审依据</a><a href="research/agentscope-shared-ai-services.md">共享服务接口与联调样例</a><a href="#architecture">返回总架构图</a></footer>
 </body>
 </html>

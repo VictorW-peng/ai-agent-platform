@@ -2,7 +2,7 @@
 
 **2026-12-03 · AgentScope Python 2.0.12 · 企业内网自托管**
 
-本文保留 Nacos、长期记忆和评测的定版源码与接口依据。平台采用方式见[共享 AI 服务设计](../agentos-shared-ai-services.md)，接入状态与验收条件见[当前决策](../agentos-decisions.md)。
+本文保留 Nacos、长期记忆和评测的定版源码与接口依据。平台采用方式见[共享 AI 服务设计](../architecture/shared-ai/overview.md)，接入状态与验收条件见[当前决策](../decisions/agentos-decisions.md)。
 
 | 选型问题 | 推荐决定 |
 | --- | --- |

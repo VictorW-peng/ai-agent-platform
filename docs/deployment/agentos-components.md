@@ -37,4 +37,4 @@
 - 评测任务与结果适配、沙箱入口鉴权
 - 按业务开发的 MCP Server、Skill、Prompt、专用推理 API
 
-[当前决策](../agentos-decisions.md) · [共享服务调研](../research/agentscope-shared-ai-services.md) · [专项复审](../research/agentos-platform-audit.md) · [AgentScope 2.0.12 依赖声明](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/pyproject.toml)
+[当前决策](../decisions/agentos-decisions.md) · [共享服务调研](../research/agentscope-shared-ai-services.md) · [专项复审](../research/agentos-platform-audit.md) · [AgentScope 2.0.12 依赖声明](https://github.com/agentscope-ai/agentscope/blob/v2.0.12/pyproject.toml)

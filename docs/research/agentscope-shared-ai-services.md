@@ -1,8 +1,8 @@
 # AgentOS 共享 AI 服务组件选型
 
-**技术评审稿 · 2026-12-02，记忆选型补充于 2026-12-03**　适用于企业内网的 DSH、AgentScope Python 应用和 Linux / Docker Compose。本文细化五层架构中的共享 AI 服务，以及开发公共包、管理面和交付层与它的接口。现场已有能力按团队说明记录，上游能力按定版源码核对，推荐组合仍待内网联调。[AgentOS 总体设计](../agentos-design.md) · [AgentScope Python v2.0.12](https://github.com/agentscope-ai/agentscope/tree/v2.0.12)
+**技术评审稿 · 2026-12-02，记忆选型补充于 2026-12-03**　适用于企业内网的 DSH、AgentScope Python 应用和 Linux / Docker Compose。本文细化五层架构中的共享 AI 服务，以及开发公共包、管理面和交付层与它的接口。现场已有能力按团队说明记录，上游能力按定版源码核对，推荐组合仍待内网联调。[AgentOS 总体设计](../architecture/overview.md) · [AgentScope Python v2.0.12](https://github.com/agentscope-ai/agentscope/tree/v2.0.12)
 
-当前采用的服务组合与应用接法见[共享 AI 服务设计](../agentos-shared-ai-services.md)，建设状态见[选型决策](../agentos-decisions.md)。本文保留接口细节、替代方案和联调样例。Nacos 四类资源、长期记忆与 OpenJudge 的定版核查见[配套服务专项复审](agentos-platform-audit.md)。
+当前采用的服务组合与应用接法见[共享 AI 服务设计](../architecture/shared-ai/overview.md)，建设状态见[选型决策](../decisions/agentos-decisions.md)。本文保留接口细节、替代方案和联调样例。Nacos 四类资源、长期记忆与 OpenJudge 的定版核查见[配套服务专项复审](agentos-platform-audit.md)。
 
 <a id="services"></a>
 

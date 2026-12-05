@@ -2,7 +2,7 @@
 
 每个业务 Agent 都是一套可修改、可独立发布的源码应用。**AgentScope Python 在业务后端内执行 Agent 循环**。平台团队维护工程模板、公共包和共享服务。业务团队在自己的仓库中决定用什么工具、怎样判断和回答。DSH 负责开发，上线后员工使用应用的独立页面，业务系统调用应用 API。
 
-[查看总架构图](agentos-design.html#architecture) · [共享 AI 服务设计](agentos-shared-ai-services.md) · [选型决策与验证条件](agentos-decisions.md)
+[查看总架构图](../AgentOS-Design.html#architecture) · [建设路线图](../planning/agentos-roadmap.md) · [共享 AI 服务设计](shared-ai/overview.md) · [选型决策与验证条件](../decisions/agentos-decisions.md)
 
 ## 五层架构与管理面
 
@@ -15,6 +15,26 @@
 | L5 交付与运行 | GitLab 托管源码，Jenkins 构建镜像并部署。正式应用常驻指定 Linux 主机的 Docker Compose 项目。 | 运维与应用负责人可由发布记录查到镜像、主机、Compose 项目、可用入口及健康状态。 |
 
 **横向管理面**维护应用 ID、负责人、目录、环境绑定、发布记录与分发范围。管理面检查发布者权限，核验候选版本的评测与部署结果。业务后端校验调用权。数据提供方按可信调用者身份校验具体文档或设备的访问权。Nacos 提供版本和端点发现，Langfuse 提供实际调用轨迹。
+
+## 模块索引
+
+| 模块 | 职责 | 设计入口 | 调研依据 |
+| --- | --- | --- | --- |
+| 工程模板与公共包 | 生成独立工程，复用 AgentScope 装配、身份传递和追踪接入 | [应用怎样复用平台能力](#应用怎样复用平台能力) | [框架与生态](../research/agentscope-framework-and-ecosystem.md) |
+| DSH 开发入口 | 从模板创建和修改源码，预览、发起评测与发布 | [从创建到发布](#从创建到发布) | [产品职责对照](../research/hiagent-and-agentkit.md) |
+| 业务工具 | 定义工具契约，在 AgentScope 中装配工具，由源系统执行与校验授权 | [工具详设](tools/design.md) · [工具图](../AgentOS-Design.html#tools) | [SDK 工具能力](../research/agentscope-tool-capabilities.md) |
+| 共享 AI 服务 | 统一应用声明、环境绑定与运行记录的接入约定 | [共享服务总览](shared-ai/overview.md) | [服务分工](../research/agentscope-shared-ai-services.md#services) |
+| 模型与专用推理 | 接入对话模型和有明确输入输出的专用模型 | [模型接入](shared-ai/models.md) | [专用推理契约](../research/agentscope-shared-ai-services.md#specialized-models) |
+| 企业知识 | 向应用返回调用者可读的文档片段与出处 | [知识检索](shared-ai/knowledge.md) | [检索与文档权限](../research/agentscope-shared-ai-services.md#knowledge-storage) |
+| 会话与记忆 | 恢复原会话，按应用绑定长期记忆后端 | [会话与长期记忆](shared-ai/memory.md) | [记忆后端复审](../research/agentos-platform-audit.md#memory) |
+| 资源注册与发现 | 登记 MCP、Skill、Prompt 和 Agent，解析固定版本与端点 | [资源登记与解析](shared-ai/registry.md) | [Nacos 接口复审](../research/agentos-platform-audit.md#registry) |
+| 沙箱 | 隔离开发预览与单次脚本执行 | [预览与任务沙箱](shared-ai/sandbox.md) | [沙箱接入](../research/agentscope-shared-ai-services.md#platform-roles) |
+| Agent 观测 | 关联发布版本、实际模型和工具轨迹 | [运行观测](shared-ai/observability.md) | [追踪接入](../research/agentscope-shared-ai-services.md#platform-roles) |
+| Agent 评测 | 运行固定样例，为候选版本生成评分与发布依据 | [评测设计](shared-ai/evaluation.md) | [评分适配](../research/agentos-platform-audit.md#evaluation) |
+| 横向管理面 | 维护目录与绑定，核验发布权和候选版本，登记分发范围 | [五层架构与管理面](#五层架构与管理面) | [资源与发布复审](../research/agentos-platform-audit.md) |
+| 交付与运行 | 构建镜像、部署至指定主机、核对实际运行版本 | [从创建到发布](#从创建到发布) | [平台分工](../research/agentscope-shared-ai-services.md#platform-roles) |
+
+工程模板、DSH、管理面与交付运行在形成独立详设时，由本索引链接到对应目录。
 
 ## 应用怎样复用平台能力
 
@@ -36,4 +56,4 @@
 
 **一次 E101 请求**从独立页面或 API 进入报警助手，后端调用设备 MCP 查询型号，检索当前员工可读的手册，返回附出处的建议。应用另行上报轨迹，可凭运行 ID 在 Langfuse 回查本次调用。
 
-[框架选型依据](research/agentscope-and-langchain-for-enterprise.md) · [平台职责的产品对照](research/hiagent-and-agentkit.md)
+[框架选型依据](../research/agentscope-and-langchain-for-enterprise.md) · [平台职责的产品对照](../research/hiagent-and-agentkit.md)

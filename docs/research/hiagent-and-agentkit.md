@@ -98,4 +98,4 @@ flowchart TD
 | 公共服务应该放在哪里？ | 知识、工具、模型和助手可以按工作空间提供给场景团队。 | 平台可以负责工具发现、鉴权、路由和观测，企业系统继续执行原有 API。例如查询工单的逻辑归工单系统维护，不必为了接入 MCP 再写一份。 |
 | 怎样知道更新是否有效？ | 重点追踪岗位任务、业务反馈、上岗考核和效果改进。 | 重点关联发布版本、调用链、资源健康与评估实验。用同一批历史案例复测，才能比较版本对业务结果的影响。 |
 
-对本项目既定的独立前后端源码交付方式，较自然的映射是：**业务团队拥有 Agent 循环、编排和场景代码，平台团队维护共享服务、版本登记与观测，业务运营方管理入口、使用范围和效果反馈。** 若现有 Agent 已在自己的环境中稳定运行，先接入目录、权限和观测即可；需要统一部署与伸缩的场景，再采用 Runtime 托管。这里描述的是本项目可采用的架构选择，厂商间的产品依赖和企业私有化拓扑仍应依据相应交付文档判断。[项目总体架构](../agentos-design.md) · [HiAgent SDK](https://github.com/volcengine/hiagent-python-sdk) · [AgentKit Runtime](https://docs.volcengine.com/docs/agentkit/agent-runtime-overview?lang=zh)
+对本项目既定的独立前后端源码交付方式，较自然的映射是：**业务团队拥有 Agent 循环、编排和场景代码，平台团队维护共享服务、版本登记与观测，业务运营方管理入口、使用范围和效果反馈。** 若现有 Agent 已在自己的环境中稳定运行，先接入目录、权限和观测即可；需要统一部署与伸缩的场景，再采用 Runtime 托管。这里描述的是本项目可采用的架构选择，厂商间的产品依赖和企业私有化拓扑仍应依据相应交付文档判断。[项目总体架构](../architecture/overview.md) · [HiAgent SDK](https://github.com/volcengine/hiagent-python-sdk) · [AgentKit Runtime](https://docs.volcengine.com/docs/agentkit/agent-runtime-overview?lang=zh)
