@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
   <h1>企业 <span>AgentOS</span> 平台设计</h1>
   <p>每个业务应用用 AgentScope 运行自己的 Agent，跨应用复用由企业模板、公共包和共享服务承担。</p>
 </header>
-<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#modules">模块导航</a><a href="#tools">工具接入图</a><a href="#reuse">共享 AI 服务</a><a href="#decisions">选型决策</a><a href="#case">设备报警助手</a></nav>
+<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#modules">模块导航</a><a href="#reuse">共享 AI 服务</a><a href="#tools">业务工具接入</a><a href="#decisions">选型决策</a><a href="#case">设备报警助手</a></nav>
 <main class="page">
 <section id="architecture" aria-labelledby="a-h">
 <div class="section-head"><h2 id="a-h">AgentScope 在平台中的位置</h2><a href="architecture/overview.md">阅读总体设计</a></div>
@@ -196,15 +196,15 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 <div id="modules" aria-labelledby="modules-heading">
 <h3 id="modules-heading">模块设计</h3>
 <ul class="module-links">
-  <li><a href="architecture/tools/design.md">业务工具接入</a></li>
   <li><a href="architecture/shared-ai/overview.md">共享服务总览</a></li>
   <li><a href="architecture/shared-ai/models.md">大模型与专用推理</a></li>
   <li><a href="architecture/shared-ai/knowledge.md">企业知识检索</a></li>
   <li><a href="architecture/shared-ai/memory.md">会话恢复与长期记忆</a></li>
-  <li><a href="architecture/shared-ai/registry.md">MCP、Skill、Prompt、Agent 注册与发现</a></li>
+  <li><a href="architecture/shared-ai/registry.md">资源注册与发现（Nacos）</a></li>
   <li><a href="architecture/shared-ai/sandbox.md">开发预览与任务沙箱</a></li>
   <li><a href="architecture/shared-ai/observability.md">Agent 运行观测</a></li>
   <li><a href="architecture/shared-ai/evaluation.md">Agent 评测</a></li>
+  <li><a href="architecture/tools/design.md">业务工具接入</a></li>
 </ul></div>
 <div id="flows" class="flow" aria-labelledby="f-h">
 <h3 id="f-h">从创建到上线</h3>
@@ -216,14 +216,56 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 </ol></div>
 <p class="example"><strong><a href="#case">E101 请求</a></strong>　独立页面或 API → 报警助手 → 设备 MCP 查型号、按员工权限检索手册 → 返回附出处的建议。<br>实际调用另行上报 Langfuse，按运行 ID 回查。</p>
 </section>
+<section id="reuse" aria-labelledby="r-h">
+<div class="section-head"><h2 id="r-h">共享 AI 服务</h2><a href="architecture/shared-ai/overview.md">阅读服务设计</a></div>
+<p class="intro">应用清单声明需要什么 → 环境绑定确定获准使用什么 → 运行记录说明这一次实际用了什么。各应用独立授权、锁定依赖，可以在不同时间升级。</p>
+<div class="cards">
+<article class="card">
+  <h3>大模型与专用推理</h3>
+  <dl><dt>应用接入</dt><dd>聊天模型经 LiteLLM 的 OpenAI 兼容接口调用 vLLM。ML / DL / CV 模型作为有类型的工具调用任务 API。</dd>
+      <dt>平台交付</dt><dd>模型团队维护推理与预处理。平台提供 FastAPI 服务模板，按真实样本的精度对比选 ONNX Runtime 或原框架。</dd></dl>
+</article>
+<article class="card">
+  <h3>企业知识检索</h3>
+  <dl><dt>应用接入</dt><dd>将 WeKnora 检索包装为工具，按应用与员工权限的交集取片段及出处，由业务 Agent 组织回答。</dd>
+      <dt>平台交付</dt><dd>沿用知识库实际配置的索引（已有 Milvus、ES）。平台补齐身份映射并验证撤权。访问原文时再次授权。</dd></dl>
+</article>
+<article class="card">
+  <h3>会话与长期记忆</h3>
+  <dl><dt>应用接入</dt><dd>AgentScope SQL 存储接 PostgreSQL 恢复原会话。跨会话共享记忆试点 OpenViking。私有工作区可选原生 ReMe。</dd>
+      <dt>平台交付</dt><dd>应用校验会话的用户和应用归属，按应用绑定记忆后端。同一对话默认只由一个后端自动写入和召回。</dd></dl>
+</article>
+<article id="registry" class="card" aria-labelledby="registry-heading">
+  <h3 id="registry-heading">资源注册与发现（Nacos）</h3>
+  <dl><dt>资源目录</dt><dd>Nacos 3.3.1 登记 MCP、Skill、Prompt 和 Agent。开发时用 ARD 搜索可见资源，查找 Agent 调用端点时用 RAD。</dd>
+      <dt>应用绑定</dt><dd>管理面批准应用在目标环境可用的资源和版本。以 MCP 为例，企业公共包按绑定从 Nacos 读取固定版本的工具定义和服务端点。</dd>
+      <dt>工具装配</dt><dd><a href="#tools">查看业务 Agent 如何装配和调用工具</a></dd></dl>
+</article>
+<article class="card">
+  <h3>开发预览与任务沙箱</h3>
+  <dl><dt>应用接入</dt><dd>DSH 按用户和项目申请预览环境。业务 Agent 确需执行脚本时按任务申请沙箱，取回结果后释放。</dd>
+      <dt>平台交付</dt><dd>OpenSandbox 采用 Docker 后端。平台负责入口鉴权、网络和资源限额、文件交付与回收。正式应用常驻 Compose。</dd></dl>
+</article>
+<article class="card">
+  <h3>Agent 观测</h3>
+  <dl><dt>应用接入</dt><dd>通过公共包和 OpenTelemetry 上报模型、知识与工具调用，关联应用 ID、版本、运行 ID 和 trace ID。</dd>
+      <dt>平台交付</dt><dd>复用已有 Langfuse，补齐跨服务上下文。研发从实际请求定位失败的工具、检索或生成步骤。</dd></dl>
+</article>
+<article class="card">
+  <h3>Agent 评测</h3>
+  <dl><dt>应用接入</dt><dd>DSH 或 CLI 用固定样例调用候选应用，将回答和工具轨迹适配给 OpenJudge。权限、字段与引用用规则评分。</dd>
+      <dt>平台交付</dt><dd>Langfuse 保存数据集、实验，按原 trace ID 回写分数。漏评记为未完成。管理面核验完整性、通过状态及版本匹配。</dd></dl>
+</article>
+</div>
+</section>
 <section id="tools" aria-labelledby="tools-heading">
 <div class="section-head"><h2 id="tools-heading">业务工具接入架构</h2><a href="architecture/tools/design.md">阅读工具详设</a></div>
-<p class="intro">平台按应用和环境授予工具使用权限。业务 Agent 通过获准的工具访问源系统，源系统按调用身份校验数据和操作权限。</p>
+<p class="intro"><strong>装配时</strong>，企业公共包依据管理面批准的环境绑定，从<a href="#registry">Nacos 注册中心</a>取得工具定义和端点，核对端点实际提供的契约，再按获准清单装配 AgentScope Toolkit。<br><strong>运行时</strong>，业务 Agent 调用 MCP Server 执行工具，源系统按调用身份校验本次操作和数据范围。</p>
 <p class="hint">图幅较宽，可在图内横向滚动。</p>
 <figure><div class="diagram" tabindex="0" role="region" aria-label="工具架构图，可横向滚动">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="agentos-business-tool-architecture-title agentos-business-tool-architecture-desc">
 <title id="agentos-business-tool-architecture-title">业务工具接入架构</title>
-<desc id="agentos-business-tool-architecture-desc">应用与工具授权管理维护各应用获准使用的工具及版本。企业公共包从 Nacos 解析对应端点，业务 Agent 通过业务域 MCP 服务访问源系统。源系统按调用主体校验权限，调用轨迹通过 OpenTelemetry 上报 Langfuse。</desc>
+<desc id="agentos-business-tool-architecture-desc">管理面批准应用的环境绑定。装配时企业公共包从 Nacos 读取固定版本的工具定义和端点，核对契约后装入 Toolkit。运行时业务 Agent 调用业务域 MCP 服务，源系统按调用身份校验操作和数据权限。调用轨迹通过 OpenTelemetry 上报 Langfuse。</desc>
 <defs>
 <marker id="agentos-business-tool-architecture-blue" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path fill="#2e5aa8" d="M0 0 L8 4 L0 8 Z"/></marker>
 <marker id="agentos-business-tool-architecture-slate" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path fill="#4f5d75" d="M0 0 L8 4 L0 8 Z"/></marker>
@@ -255,9 +297,9 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 </g>
 <g data-node="true">
 <rect x="320" y="44" width="248" height="104" rx="6" class="surface"/>
-<text x="340" y="70" class="tag" >资源注册与发现</text>
+<text x="340" y="70" class="tag" >资源注册与发现 · 已选待接入</text>
 <text x="340" y="99" class="name" >Nacos 3.3.1</text>
-<text x="340" y="128" class="copy" >定义版本与端点 · 已选待接入</text>
+<text x="340" y="128" class="copy" >装配时提供固定版本的定义与端点</text>
 </g>
 <g data-node="true">
 <rect x="648" y="44" width="232" height="104" rx="6" class="surface"/>
@@ -317,47 +359,6 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 </svg>
 </div><figcaption><strong>固定版本如何生效</strong>　公共包装配时比对注册定义和实际端点。若版本下线或契约不兼容，该工具标为不可用。</figcaption></figure>
 </section>
-<section id="reuse" aria-labelledby="r-h">
-<div class="section-head"><h2 id="r-h">共享 AI 服务</h2><a href="architecture/shared-ai/overview.md">阅读服务设计</a></div>
-<p class="intro">应用清单声明需要什么 → 环境绑定确定获准使用什么 → 运行记录说明这一次实际用了什么。各应用独立授权、锁定依赖，可以在不同时间升级。</p>
-<div class="cards">
-<article class="card">
-  <h3>大模型与专用推理</h3>
-  <dl><dt>应用接入</dt><dd>聊天模型经 LiteLLM 的 OpenAI 兼容接口调用 vLLM。ML / DL / CV 模型作为有类型的工具调用任务 API。</dd>
-      <dt>平台交付</dt><dd>模型团队维护推理与预处理。平台提供 FastAPI 服务模板，按真实样本的精度对比选 ONNX Runtime 或原框架。</dd></dl>
-</article>
-<article class="card">
-  <h3>企业知识检索</h3>
-  <dl><dt>应用接入</dt><dd>将 WeKnora 检索包装为工具，按应用与员工权限的交集取片段及出处，由业务 Agent 组织回答。</dd>
-      <dt>平台交付</dt><dd>沿用知识库实际配置的索引（已有 Milvus、ES）。平台补齐身份映射并验证撤权。访问原文时再次授权。</dd></dl>
-</article>
-<article class="card">
-  <h3>会话与长期记忆</h3>
-  <dl><dt>应用接入</dt><dd>AgentScope SQL 存储接 PostgreSQL 恢复原会话。跨会话共享记忆试点 OpenViking。私有工作区可选原生 ReMe。</dd>
-      <dt>平台交付</dt><dd>应用校验会话的用户和应用归属，按应用绑定记忆后端。同一对话默认只由一个后端自动写入和召回。</dd></dl>
-</article>
-<article class="card">
-  <h3>MCP、Skill、Prompt 与 Agent</h3>
-  <dl><dt>应用接入</dt><dd>在 Nacos 3.3.1 中用 ARD 搜索，按固定版本装配 MCP 客户端、加载 Skill、渲染 Prompt。用 RAD 解析 Agent 端点。</dd>
-      <dt>平台交付</dt><dd>公共包适配资源读取，管理面授权并核对发布版本。MCP Server 执行工具，源系统校验操作和数据范围。</dd></dl>
-</article>
-<article class="card">
-  <h3>开发预览与任务沙箱</h3>
-  <dl><dt>应用接入</dt><dd>DSH 按用户和项目申请预览环境。业务 Agent 确需执行脚本时按任务申请沙箱，取回结果后释放。</dd>
-      <dt>平台交付</dt><dd>OpenSandbox 采用 Docker 后端。平台负责入口鉴权、网络和资源限额、文件交付与回收。正式应用常驻 Compose。</dd></dl>
-</article>
-<article class="card">
-  <h3>Agent 观测</h3>
-  <dl><dt>应用接入</dt><dd>通过公共包和 OpenTelemetry 上报模型、知识与工具调用，关联应用 ID、版本、运行 ID 和 trace ID。</dd>
-      <dt>平台交付</dt><dd>复用已有 Langfuse，补齐跨服务上下文。研发从实际请求定位失败的工具、检索或生成步骤。</dd></dl>
-</article>
-<article class="card">
-  <h3>Agent 评测</h3>
-  <dl><dt>应用接入</dt><dd>DSH 或 CLI 用固定样例调用候选应用，将回答和工具轨迹适配给 OpenJudge。权限、字段与引用用规则评分。</dd>
-      <dt>平台交付</dt><dd>Langfuse 保存数据集、实验，按原 trace ID 回写分数。漏评记为未完成。管理面核验完整性、通过状态及版本匹配。</dd></dl>
-</article>
-</div>
-</section>
 <section id="decisions" aria-labelledby="d-h">
 <div class="section-head"><h2 id="d-h">选型决策与验证条件</h2><a href="decisions/agentos-decisions.md">阅读决策与调研依据</a></div>
 <p class="intro">已有设施可作为联调起点。已选组件仍须验证企业接入，试点能力按隔离与效果决定是否推广。企业身份对接方式、镜像仓库地址及主机拉取权限待确认。</p>
@@ -408,6 +409,6 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 <p class="repeat"><strong>第二个应用怎样复用？</strong>　维修交接班助手沿用同一模板和公共包，复用设备 MCP 与“规程引用”Skill，只新增交接班规则与页面。两个助手分别授权、独立发布，也可以使用不同版本的 Skill。</p>
 </section>
 </main>
-<footer class="page"><time datetime="2026-12-05">2026-12-05</time><a href="research/agentos-platform-audit.md">专项复审依据</a><a href="research/agentscope-shared-ai-services.md">共享服务接口与联调样例</a><a href="#architecture">返回总架构图</a></footer>
+<footer class="page"><time datetime="2026-12-06">2026-12-06</time><a href="research/agentos-platform-audit.md">专项复审依据</a><a href="research/agentscope-shared-ai-services.md">共享服务接口与联调样例</a><a href="#architecture">返回总架构图</a></footer>
 </body>
 </html>

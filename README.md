@@ -4,7 +4,7 @@
 
 ## 文档导航
 
-初次了解平台，建议先读[总体设计](docs/architecture/overview.md)，了解平台团队和业务团队各自负责什么。也可以在本地浏览器中打开[架构图](docs/AgentOS-Design.html)，依次查看 AgentScope 平台总图、业务工具接入图，并从模块导航打开详设。
+打开[离线架构图](docs/AgentOS-Design.html)，先看 AgentScope 平台总图，再看共享 AI 服务中的 [Nacos 注册中心](docs/AgentOS-Design.html#registry)如何提供固定版本的工具定义和端点，接着看[业务 Agent 如何装配与调用工具](docs/AgentOS-Design.html#tools)。各模块的职责、详设和调研依据汇总在[总体设计](docs/architecture/overview.md)。
 
 | 想了解什么 | 从哪里开始 |
 | --- | --- |

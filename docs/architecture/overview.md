@@ -22,15 +22,15 @@
 | --- | --- | --- | --- |
 | 工程模板与公共包 | 生成独立工程，复用 AgentScope 装配、身份传递和追踪接入 | [应用怎样复用平台能力](#应用怎样复用平台能力) | [框架与生态](../research/agentscope-framework-and-ecosystem.md) |
 | DSH 开发入口 | 从模板创建和修改源码，预览、发起评测与发布 | [从创建到发布](#从创建到发布) | [产品职责对照](../research/hiagent-and-agentkit.md) |
-| 业务工具 | 定义工具契约，在 AgentScope 中装配工具，由源系统执行与校验授权 | [工具详设](tools/design.md) · [工具图](../AgentOS-Design.html#tools) | [SDK 工具能力](../research/agentscope-tool-capabilities.md) |
 | 共享 AI 服务 | 统一应用声明、环境绑定与运行记录的接入约定 | [共享服务总览](shared-ai/overview.md) | [服务分工](../research/agentscope-shared-ai-services.md#services) |
 | 模型与专用推理 | 接入对话模型和有明确输入输出的专用模型 | [模型接入](shared-ai/models.md) | [专用推理契约](../research/agentscope-shared-ai-services.md#specialized-models) |
 | 企业知识 | 向应用返回调用者可读的文档片段与出处 | [知识检索](shared-ai/knowledge.md) | [检索与文档权限](../research/agentscope-shared-ai-services.md#knowledge-storage) |
 | 会话与记忆 | 恢复原会话，按应用绑定长期记忆后端 | [会话与长期记忆](shared-ai/memory.md) | [记忆后端复审](../research/agentos-platform-audit.md#memory) |
-| 资源注册与发现 | 登记 MCP、Skill、Prompt 和 Agent，解析固定版本与端点 | [资源登记与解析](shared-ai/registry.md) | [Nacos 接口复审](../research/agentos-platform-audit.md#registry) |
+| 资源注册与发现 | Nacos 登记 MCP、Skill、Prompt 和 Agent。公共包按管理面批准的环境绑定读取指定版本和端点。 | [资源登记与解析](shared-ai/registry.md) | [Nacos 接口复审](../research/agentos-platform-audit.md#registry) |
 | 沙箱 | 隔离开发预览与单次脚本执行 | [预览与任务沙箱](shared-ai/sandbox.md) | [沙箱接入](../research/agentscope-shared-ai-services.md#platform-roles) |
 | Agent 观测 | 关联发布版本、实际模型和工具轨迹 | [运行观测](shared-ai/observability.md) | [追踪接入](../research/agentscope-shared-ai-services.md#platform-roles) |
 | Agent 评测 | 运行固定样例，为候选版本生成评分与发布依据 | [评测设计](shared-ai/evaluation.md) | [评分适配](../research/agentos-platform-audit.md#evaluation) |
+| 业务工具 | 公共包核对契约并装配 AgentScope Toolkit。MCP Server 执行工具，源系统校验操作和数据权限。 | [工具详设](tools/design.md) · [工具图](../AgentOS-Design.html#tools) | [SDK 工具能力](../research/agentscope-tool-capabilities.md) |
 | 横向管理面 | 维护目录与绑定，核验发布权和候选版本，登记分发范围 | [五层架构与管理面](#五层架构与管理面) | [资源与发布复审](../research/agentos-platform-audit.md) |
 | 交付与运行 | 构建镜像、部署至指定主机、核对实际运行版本 | [从创建到发布](#从创建到发布) | [平台分工](../research/agentscope-shared-ai-services.md#platform-roles) |
 
