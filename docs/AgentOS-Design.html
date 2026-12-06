@@ -95,6 +95,19 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
 #modules{margin:20px 0 24px}
 .module-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 0;padding:0;list-style:none}
 .module-links a{display:inline-block;padding:3px 0;font-size:15px}
+#roadmap .rm-key{display:inline-block;vertical-align:middle;width:24px;height:10px;margin-right:7px}
+#roadmap .rm-key{background:#d4e5f2;border:1px solid #577c99;border-radius:3px}
+#roadmap svg{min-width:1100px}
+#roadmap svg text{font-size:15px}
+#roadmap .rm-heading{font-size:16px;font-weight:650}
+#roadmap .rm-mid{text-anchor:middle}
+#roadmap .rm-axis text,#roadmap .rm-id{fill:var(--muted);font-weight:600}
+#roadmap .rm-id,#roadmap .rm-units,#roadmap .rm-total{font-family:var(--mono)}
+#roadmap .rm-rule{stroke:#e1e5e9;stroke-width:1}
+#roadmap .rm-bar{fill:#d4e5f2;stroke:#577c99;stroke-width:1}
+#roadmap .rm-units{font-size:13px;fill:#25445e}
+#roadmap .rm-state{font-size:14px;fill:var(--muted)}
+@media print{#roadmap svg{min-width:0}}
 </style>
 </head>
 <body>
@@ -102,7 +115,7 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
   <h1>企业 <span>AgentOS</span> 平台设计</h1>
   <p>每个业务应用用 AgentScope 运行自己的 Agent，跨应用复用由企业模板、公共包和共享服务承担。</p>
 </header>
-<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#modules">模块导航</a><a href="#reuse">共享 AI 服务</a><a href="#tools">业务工具接入</a><a href="#decisions">选型决策</a><a href="#case">设备报警助手</a></nav>
+<nav class="page" aria-label="章节目录"><a href="#architecture">平台架构</a><a href="#modules">模块导航</a><a href="#reuse">共享 AI 服务</a><a href="#tools">业务工具接入</a><a href="#decisions">选型决策</a><a href="#roadmap">建设路线图</a><a href="#case">设备报警助手</a></nav>
 <main class="page">
 <section id="architecture" aria-labelledby="a-h">
 <div class="section-head"><h2 id="a-h">AgentScope 在平台中的位置</h2><a href="architecture/overview.md">阅读总体设计</a></div>
@@ -389,6 +402,210 @@ footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--muted)}
   <td data-label="状态">已有 GitLab、Jenkins、Linux、Docker、Compose。管理面拟建设。</td><td data-label="理由">把发布决策、实际部署位置和分发范围关联到同一版本。</td><td data-label="验证">确认企业身份对接、镜像仓库。核对部署健康与可用入口，验证失败时真实路由回切。</td></tr>
 </tbody></table>
 <p class="example">Higress、RocketMQ 和 DojoZero 暂缓引入。若多个应用反复为同一类 HTTP 接口编写 MCP 适配，再评估 Higress。若停机期间的报警需要补处理，再评估 RocketMQ。若固定样例难以检验 Agent 在连续事件中的判断，再评估 DojoZero。</p>
+</section>
+<section id="roadmap" aria-labelledby="roadmap-heading">
+<div class="section-head"><h2 id="roadmap-heading">建设路线图</h2><a href="planning/agentos-roadmap.md">查看排期基准、验收条件与进度记录</a></div>
+<p class="intro">3 名研发共用每周 12 个有效人日。首轮预计 <strong>13 周、145 人日</strong>。W1 从实际启动周起算，已有公共服务作为接入基础。</p>
+<figure>
+<figcaption id="roadmap-legend"><span class="rm-key" aria-hidden="true"></span>色条覆盖计划投入周，条内数字为当周人日。右侧单列实际状态，“待回填”表示尚未登记实绩。</figcaption>
+<p class="hint">可在图内横向滚动查看后续周次和实际状态。</p>
+<div class="diagram" tabindex="0" role="region" aria-label="建设路线图，可横向滚动" aria-describedby="roadmap-legend">
+<svg viewBox="0 0 1200 698" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="roadmap-svg-title roadmap-svg-desc">
+<title id="roadmap-svg-title">AgentOS 建设甘特图 · W1–W13</title>
+<desc id="roadmap-svg-desc">A 线建设业务 Agent 工程，76 人日。B 线建设 Agent 应用中心，69 人日。两线共用周轴。W2 首次部署并可从目录打开，W3 联调真实工具，W7 试用知识和会话，W12 统一发版，W13 验证分发和回退。16 项实绩均待回填，逐项排期可查阅本文链接的路线图。</desc>
+<defs><pattern id="roadmap-grid" x="246" width="60" height="34" patternUnits="userSpaceOnUse"><path d="M0.5 0 V34" fill="none" stroke="#d9dfe4"/></pattern></defs>
+<rect width="1200" height="698" fill="var(--white)"/>
+<g class="rm-axis">
+  <text x="16" y="29">里程碑</text>
+  <text class="rm-mid" x="276" y="29">W1</text>
+  <text class="rm-mid" x="336" y="29">W2</text>
+  <text class="rm-mid" x="396" y="29">W3</text>
+  <text class="rm-mid" x="456" y="29">W4</text>
+  <text class="rm-mid" x="516" y="29">W5</text>
+  <text class="rm-mid" x="576" y="29">W6</text>
+  <text class="rm-mid" x="636" y="29">W7</text>
+  <text class="rm-mid" x="696" y="29">W8</text>
+  <text class="rm-mid" x="756" y="29">W9</text>
+  <text class="rm-mid" x="816" y="29">W10</text>
+  <text class="rm-mid" x="876" y="29">W11</text>
+  <text class="rm-mid" x="936" y="29">W12</text>
+  <text class="rm-mid" x="996" y="29">W13</text>
+  <text class="rm-mid" x="1070" y="29">总人日</text><text class="rm-mid" x="1151" y="29">实际状态</text>
+</g>
+<g class="rm-track">
+<rect y="44" width="1200" height="32" fill="var(--wash)"/>
+<text class="rm-heading" x="16" y="66">A 线 · 业务 Agent 工程</text>
+<text class="rm-heading rm-mid" x="1070" y="66">76</text>
+<rect x="246" y="76" width="780" height="272" fill="url(#roadmap-grid)"/>
+<g class="rm-task">
+  <title>A1 可部署应用模板，W1–W2，11 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 110 H1200"/>
+  <text class="rm-id" x="16" y="98">A1</text><text x="58" y="98">可部署应用模板</text>
+  <rect class="rm-bar" x="248" y="81" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="276" y="98">A1 · 9</text>
+  <text class="rm-units rm-mid" x="336" y="98">2</text>
+  <text class="rm-mid rm-total" x="1070" y="98">11</text><text class="rm-state rm-mid" x="1151" y="98">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A2 业务工具复用，W2–W3，14 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 144 H1200"/>
+  <text class="rm-id" x="16" y="132">A2</text><text x="58" y="132">业务工具复用</text>
+  <rect class="rm-bar" x="308" y="115" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="336" y="132">A2 · 7</text>
+  <text class="rm-units rm-mid" x="396" y="132">7</text>
+  <text class="rm-mid rm-total" x="1070" y="132">14</text><text class="rm-state rm-mid" x="1151" y="132">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A3 Skill 与 Prompt 复用，W4，6 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 178 H1200"/>
+  <text class="rm-id" x="16" y="166">A3</text><text x="58" y="166">Skill 与 Prompt 复用</text>
+  <rect class="rm-bar" x="428" y="149" width="56" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="456" y="166">A3 · 6</text>
+  <text class="rm-mid rm-total" x="1070" y="166">6</text><text class="rm-state rm-mid" x="1151" y="166">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A4 运行观测，W4–W5，8 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 212 H1200"/>
+  <text class="rm-id" x="16" y="200">A4</text><text x="58" y="200">运行观测</text>
+  <rect class="rm-bar" x="428" y="183" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="456" y="200">A4 · 3</text>
+  <text class="rm-units rm-mid" x="516" y="200">5</text>
+  <text class="rm-mid rm-total" x="1070" y="200">8</text><text class="rm-state rm-mid" x="1151" y="200">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A5 企业知识检索，W6–W7，10 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 246 H1200"/>
+  <text class="rm-id" x="16" y="234">A5</text><text x="58" y="234">企业知识检索</text>
+  <rect class="rm-bar" x="548" y="217" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="576" y="234">A5 · 7</text>
+  <text class="rm-units rm-mid" x="636" y="234">3</text>
+  <text class="rm-mid rm-total" x="1070" y="234">10</text><text class="rm-state rm-mid" x="1151" y="234">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A6 会话恢复，W7，7 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 280 H1200"/>
+  <text class="rm-id" x="16" y="268">A6</text><text x="58" y="268">会话恢复</text>
+  <rect class="rm-bar" x="608" y="251" width="56" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="636" y="268">A6 · 7</text>
+  <text class="rm-mid rm-total" x="1070" y="268">7</text><text class="rm-state rm-mid" x="1151" y="268">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A7 任务沙箱，W9，8 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 314 H1200"/>
+  <text class="rm-id" x="16" y="302">A7</text><text x="58" y="302">任务沙箱</text>
+  <rect class="rm-bar" x="728" y="285" width="56" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="756" y="302">A7 · 8</text>
+  <text class="rm-mid rm-total" x="1070" y="302">8</text><text class="rm-state rm-mid" x="1151" y="302">待回填</text>
+</g>
+<g class="rm-task">
+  <title>A8 候选版本评测，W10–W11，12 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 348 H1200"/>
+  <text class="rm-id" x="16" y="336">A8</text><text x="58" y="336">候选版本评测</text>
+  <rect class="rm-bar" x="788" y="319" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="816" y="336">A8 · 8</text>
+  <text class="rm-units rm-mid" x="876" y="336">4</text>
+  <text class="rm-mid rm-total" x="1070" y="336">12</text><text class="rm-state rm-mid" x="1151" y="336">待回填</text>
+</g>
+</g>
+<g class="rm-track">
+<rect y="348" width="1200" height="32" fill="var(--wash)"/>
+<text class="rm-heading" x="16" y="370">B 线 · Agent 应用中心</text>
+<text class="rm-heading rm-mid" x="1070" y="370">69</text>
+<rect x="246" y="380" width="780" height="272" fill="url(#roadmap-grid)"/>
+<g class="rm-task">
+  <title>B1 应用目录与详情，W1–W2，6 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 414 H1200"/>
+  <text class="rm-id" x="16" y="402">B1</text><text x="58" y="402">应用目录与详情</text>
+  <rect class="rm-bar" x="248" y="385" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="276" y="402">B1 · 3</text>
+  <text class="rm-units rm-mid" x="336" y="402">3</text>
+  <text class="rm-mid rm-total" x="1070" y="402">6</text><text class="rm-state rm-mid" x="1151" y="402">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B2 注册发现与运行状态，W3–W4，8 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 448 H1200"/>
+  <text class="rm-id" x="16" y="436">B2</text><text x="58" y="436">注册发现与运行状态</text>
+  <rect class="rm-bar" x="368" y="419" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="396" y="436">B2 · 5</text>
+  <text class="rm-units rm-mid" x="456" y="436">3</text>
+  <text class="rm-mid rm-total" x="1070" y="436">8</text><text class="rm-state rm-mid" x="1151" y="436">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B3 使用与资源授权，W5–W6，12 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 482 H1200"/>
+  <text class="rm-id" x="16" y="470">B3</text><text x="58" y="470">使用与资源授权</text>
+  <rect class="rm-bar" x="488" y="453" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="516" y="470">B3 · 7</text>
+  <text class="rm-units rm-mid" x="576" y="470">5</text>
+  <text class="rm-mid rm-total" x="1070" y="470">12</text><text class="rm-state rm-mid" x="1151" y="470">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B4 DSH 创建与自动登记，W7–W8，8 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 516 H1200"/>
+  <text class="rm-id" x="16" y="504">B4</text><text x="58" y="504">DSH 创建与自动登记</text>
+  <rect class="rm-bar" x="608" y="487" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="636" y="504">B4 · 2</text>
+  <text class="rm-units rm-mid" x="696" y="504">6</text>
+  <text class="rm-mid rm-total" x="1070" y="504">8</text><text class="rm-state rm-mid" x="1151" y="504">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B5 项目预览，W9–W10，8 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 550 H1200"/>
+  <text class="rm-id" x="16" y="538">B5</text><text x="58" y="538">项目预览</text>
+  <rect class="rm-bar" x="728" y="521" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="756" y="538">B5 · 4</text>
+  <text class="rm-units rm-mid" x="816" y="538">4</text>
+  <text class="rm-mid rm-total" x="1070" y="538">8</text><text class="rm-state rm-mid" x="1151" y="538">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B6 运行运维与问题定位，W8，6 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 584 H1200"/>
+  <text class="rm-id" x="16" y="572">B6</text><text x="58" y="572">运行运维与问题定位</text>
+  <rect class="rm-bar" x="668" y="555" width="56" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="696" y="572">B6 · 6</text>
+  <text class="rm-mid rm-total" x="1070" y="572">6</text><text class="rm-state rm-mid" x="1151" y="572">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B7 统一发布，W11–W12，12 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 618 H1200"/>
+  <text class="rm-id" x="16" y="606">B7</text><text x="58" y="606">统一发布</text>
+  <rect class="rm-bar" x="848" y="589" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="876" y="606">B7 · 8</text>
+  <text class="rm-units rm-mid" x="936" y="606">4</text>
+  <text class="rm-mid rm-total" x="1070" y="606">12</text><text class="rm-state rm-mid" x="1151" y="606">待回填</text>
+</g>
+<g class="rm-task">
+  <title>B8 分发与回退，W12–W13，9 人日，实际状态待回填</title>
+  <path class="rm-rule" d="M0 652 H1200"/>
+  <text class="rm-id" x="16" y="640">B8</text><text x="58" y="640">分发与回退</text>
+  <rect class="rm-bar" x="908" y="623" width="116" height="24" rx="4"/>
+  <text class="rm-units rm-mid" x="936" y="640">B8 · 3</text>
+  <text class="rm-units rm-mid" x="996" y="640">6</text>
+  <text class="rm-mid rm-total" x="1070" y="640">9</text><text class="rm-state rm-mid" x="1151" y="640">待回填</text>
+</g>
+</g>
+<g class="rm-axis"><text x="16" y="680">每周计划投入（人日）</text>
+  <text class="rm-mid" x="276" y="680">12</text>
+  <text class="rm-mid" x="336" y="680">12</text>
+  <text class="rm-mid" x="396" y="680">12</text>
+  <text class="rm-mid" x="456" y="680">12</text>
+  <text class="rm-mid" x="516" y="680">12</text>
+  <text class="rm-mid" x="576" y="680">12</text>
+  <text class="rm-mid" x="636" y="680">12</text>
+  <text class="rm-mid" x="696" y="680">12</text>
+  <text class="rm-mid" x="756" y="680">12</text>
+  <text class="rm-mid" x="816" y="680">12</text>
+  <text class="rm-mid" x="876" y="680">12</text>
+  <text class="rm-mid" x="936" y="680">7</text>
+  <text class="rm-mid" x="996" y="680">6</text>
+  <text class="rm-mid" x="1070" y="680">145</text>
+</g></svg></div></figure>
+<ol class="steps" aria-label="业务参与节点">
+  <li><strong>W2 · 首次部署</strong><span>模板通过 Compose 部署到测试主机，从应用中心打开独立页面，也可调用 API。</span></li>
+  <li><strong>W3 · 真实工具联调</strong><span>业务带自选工具接入，团队按实耗、测试权限和端点情况重估排期。</span></li>
+  <li><strong>W7 · 知识与多轮会话</strong><span>业务用户可以查看授权出处，并在页面恢复自己的历史会话。</span></li>
+  <li><strong>W12–W13 · 统一发布与回退</strong><span>中心核验候选评测后发起部署，按权限分发，并从实际入口验证回退。</span></li>
+</ol>
 </section>
 <section id="case" aria-labelledby="c-h">
 <div class="section-head"><h2 id="c-h">设备报警助手的开发与使用</h2><p>在 DSH 中开发，通过独立页面或 API 使用。</p></div>
